@@ -212,6 +212,7 @@ def notification_settings(request):
 # Each user can only access their own datasets (data isolation)
 # Stores file metadata: name, size, row count, column count
 class DatasetViewSet(viewsets.ModelViewSet):
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
     """
     CRUD operations for dataset management with user isolation.
     Handles actual CSV file uploads and stores them to disk.
@@ -253,7 +254,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
             )
         
         # Validate file extension
-        if not uploaded_file.name.endswith(('.csv', '.CSV')):
+        if not uploaded_file.name.lower().endswith('.csv'):
             return Response(
                 {'error': 'Invalid file format. Only CSV files are supported.'},
                 status=status.HTTP_400_BAD_REQUEST
@@ -282,57 +283,19 @@ class DatasetViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
         
-        # Validate CSV structure
+        from .validation import validate_retail_csv
         try:
-            df = pd.read_csv(file_path, encoding='latin1', on_bad_lines='skip', nrows=10)
-            
-            # Check for required columns
-            required_cols = ['InvoiceNo', 'Quantity', 'UnitPrice', 'InvoiceDate']
-            missing_cols = [col for col in required_cols if col not in df.columns]
-            
-            if missing_cols:
-                # Delete the uploaded file
-                os.remove(file_path)
-                return Response(
-                    {
-                        'error': 'Dataset validation failed',
-                        'message': f'Missing required columns: {", ".join(missing_cols)}',
-                        'required_columns': required_cols,
-                        'found_columns': list(df.columns)
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            
-            # Check if there's any valid data
-            df_clean = df.dropna(subset=['InvoiceNo'])
-            df_clean = df_clean[(df_clean['Quantity'] > 0) & (df_clean['UnitPrice'] > 0)]
-            
-            if len(df_clean) == 0:
-                os.remove(file_path)
-                return Response(
-                    {
-                        'error': 'Dataset validation failed',
-                        'message': 'No valid data rows found. Please check your data quality.'
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-                
-        except Exception as e:
-            # Delete the uploaded file
-            if os.path.exists(file_path):
-                os.remove(file_path)
-            logger.error(f"CSV validation failed: {str(e)}")
+            row_count, column_count = validate_retail_csv(file_path)
+            filename = request.data.get('filename', uploaded_file.name).strip()
+            if not filename or len(filename) > 255:
+                raise ValueError('Filename must contain between 1 and 255 characters.')
+        except (ValueError, TypeError, OverflowError):
+            os.remove(file_path)
             return Response(
-                {
-                    'error': 'Dataset validation failed',
-                    'message': 'Unable to parse CSV file. Please check file format and encoding.'
-                },
-                status=status.HTTP_400_BAD_REQUEST
+                {'error': 'Dataset validation failed',
+                 'message': 'Use a valid CSV with InvoiceNo, finite numeric Quantity and UnitPrice, and valid InvoiceDate values. Include at least one positive sale. Filename must be 1–255 characters.'},
+                status=status.HTTP_400_BAD_REQUEST,
             )
-        
-        # Create dataset record
-        with open(file_path, newline='', encoding='latin1') as csv_file:
-            row_count = max(0, sum(1 for row in csv.reader(csv_file)) - 1)
 
         stored_path = file_path
         try:
@@ -344,11 +307,11 @@ class DatasetViewSet(viewsets.ModelViewSet):
 
             dataset = Dataset.objects.create(
                 user=request.user,
-                filename=request.data.get('filename', uploaded_file.name),
+                filename=filename,
                 file_path=stored_path,
                 file_size=uploaded_file.size,
                 rows_count=row_count,
-                columns_count=len(df.columns),
+                columns_count=column_count,
                 status='uploaded'
             )
         except Exception as e:
@@ -374,6 +337,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
 # Supports date filtering via ?date=YYYY-MM-DD query parameter
 # Each user can only access their own predictions
 class PredictionViewSet(viewsets.ModelViewSet):
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
     """
     CRUD operations for prediction management with user isolation.
     On creation, also generates and stores feature data for explainability.
