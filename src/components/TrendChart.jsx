@@ -42,7 +42,7 @@ const TrendChart = ({ trends, loading, onRefresh }) => {
   ]
 
   return (
-    <div className={`col-span-2 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
+    <div className={`min-w-0 lg:col-span-2 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>

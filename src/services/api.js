@@ -13,12 +13,10 @@
 
 import axios from 'axios'
 
-// Use environment variable for API base URL
-// In production: http://51.20.70.80:8000/api
-// In development: http://localhost:8000/api
-const API_BASE_URL = import.meta.env.VITE_API_URL 
-  ? `${import.meta.env.VITE_API_URL}/api`
-  : 'http://localhost:8000/api'
+// An empty origin uses the Vite or Nginx proxy.
+const apiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || ''
+const API_BASE_URL = `${apiOrigin}/api`
+const publicAuthRoutes = new Set(['/auth/register/', '/auth/login/', '/auth/forgot-password/', '/auth/reset-password/'])
 
 /**
  * Create Axios instance with default configuration
@@ -42,7 +40,7 @@ const api = axios.create({
 // Attach token from localStorage to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('authToken')
-  if (token) {
+  if (token && !publicAuthRoutes.has(config.url)) {
     config.headers['Authorization'] = `Token ${token}`
   }
   return config
@@ -58,7 +56,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !publicAuthRoutes.has(error.config?.url)) {
       localStorage.removeItem('authToken')
       localStorage.removeItem('currentUser')
       window.location.href = '/'
