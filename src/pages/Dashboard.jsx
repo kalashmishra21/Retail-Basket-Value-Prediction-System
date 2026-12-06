@@ -270,7 +270,7 @@ const Dashboard = () => {
               <table className="w-full">
                 <thead className={`${isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'} border-b`}>
                   <tr>
-                    {['Timestamp','Prediction ID','Predicted Value','Confidence','Status',''].map(h => (
+                    {['Timestamp','Prediction ID','Predicted Value (CSV units)','Confidence','Status',''].map(h => (
                       <th key={h} className={`px-6 py-3 text-left text-xs font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}>{h}</th>
                     ))}
                   </tr>
@@ -309,7 +309,7 @@ const Dashboard = () => {
                           </div>
                         </td>
                         <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{pred.prediction_id}</td>
-                        <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${parseFloat(pred.predicted_value).toFixed(2)}</td>
+                        <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{parseFloat(pred.predicted_value).toFixed(2)}</td>
                         <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>{parseFloat(pred.confidence).toFixed(2)}%</td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {pred.status === 'completed' && (

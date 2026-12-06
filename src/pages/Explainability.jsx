@@ -5,7 +5,7 @@ import { predictionAPI, explainabilityAPI } from '../services/api'
 import { Sidebar } from '../components'
 
 /**
- * Explainability page — shows real feature importance for each prediction.
+ * Explainability page — shows real normalized input values for each prediction.
  *
  * Data flow:
  *  1. On mount: fetch all predictions for the current user via GET /api/predictions/
@@ -101,15 +101,15 @@ const Explainability = () => {
 
   // ─── Category styling helpers ───────────────────────────────────────────────
   const categoryColor = (category) => {
-    if (category === 'Primary Driver')   return 'bg-blue-600'
-    if (category === 'Supporting Factor') return 'bg-blue-300'
+    if (category === 'High level')   return 'bg-blue-600'
+    if (category === 'Mid level') return 'bg-blue-300'
     return 'bg-gray-300'
   }
 
   const categoryBadge = (category) => {
-    if (category === 'Primary Driver')
+    if (category === 'High level')
       return 'bg-blue-100 text-blue-700'
-    if (category === 'Supporting Factor')
+    if (category === 'Mid level')
       return 'bg-sky-100 text-sky-700'
     return 'bg-gray-100 text-gray-500'
   }
@@ -117,9 +117,9 @@ const Explainability = () => {
   if (!currentUser) return null
 
   // ─── Derived display values ─────────────────────────────────────────────────
-  const primaryDrivers   = explainData?.features?.filter(f => f.category === 'Primary Driver')   ?? []
-  const supportingFactor = explainData?.features?.filter(f => f.category === 'Supporting Factor') ?? []
-  const insignificant    = explainData?.features?.filter(f => f.category === 'Insignificant')     ?? []
+  const primaryDrivers   = explainData?.features?.filter(f => f.category === 'High level')   ?? []
+  const supportingFactor = explainData?.features?.filter(f => f.category === 'Mid level') ?? []
+  const insignificant    = explainData?.features?.filter(f => f.category === 'Low level')     ?? []
 
   return (
     <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
@@ -153,7 +153,7 @@ const Explainability = () => {
             <div>
               <h1 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-2`}>Model Explainability</h1>
               <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                Analyze feature impact and individual prediction logic.
+                Inspect the recorded input profile for a prediction. Values are scaled to a 0–1 display range and do not measure model influence.
               </p>
             </div>
 
@@ -179,7 +179,7 @@ const Explainability = () => {
                   <option value="">— Select a prediction —</option>
                   {predictions.map(p => (
                     <option key={p.id} value={p.prediction_id}>
-                      {p.prediction_id} (${parseFloat(p.predicted_value).toFixed(2)})
+                      {p.prediction_id} ({parseFloat(p.predicted_value).toFixed(2)} CSV units)
                     </option>
                   ))}
                 </select>
@@ -190,11 +190,11 @@ const Explainability = () => {
           {/* ── Body grid ── */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
 
-            {/* ── Left: Global Feature Importance ── */}
+            {/* ── Left: Normalized Input Profile ── */}
             <div className={`md:col-span-2 min-w-0 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-4 sm:p-6`}>
               <div className="flex items-center space-x-2 mb-2">
                 <h2 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                  Global Feature Importance
+                  Normalized Input Profile
                 </h2>
                 <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -202,8 +202,8 @@ const Explainability = () => {
               </div>
               <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-6`}>
                 {explainData
-                  ? `Feature contributions for prediction ${explainData.prediction_id}`
-                  : 'Select a prediction to see real feature importance'}
+                  ? `Recorded feature levels for prediction ${explainData.prediction_id}`
+                  : 'Select a prediction to see real normalized input values'}
               </p>
 
               {/* Loading state */}
@@ -213,7 +213,7 @@ const Explainability = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  <span className="ml-3 text-sm text-gray-500">Computing feature importance…</span>
+                  <span className="ml-3 text-sm text-gray-500">Loading recorded features…</span>
                 </div>
               )}
 
@@ -233,7 +233,7 @@ const Explainability = () => {
                   <p className="text-gray-500 text-sm">
                     {predictions.length === 0
                       ? 'No predictions yet. Upload data and run a prediction first.'
-                      : 'Select a prediction from the dropdown above to view feature importance.'}
+                      : 'Select a prediction from the dropdown above to view normalized input values.'}
                   </p>
                 </div>
               )}
@@ -268,15 +268,15 @@ const Explainability = () => {
                   <div className={`flex items-center justify-center space-x-6 mt-6 pt-6 border-t ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-blue-600 rounded" />
-                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Primary Driver (≥0.70)</span>
+                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>High level (≥0.70)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-blue-300 rounded" />
-                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Supporting Factor (0.40–0.69)</span>
+                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Mid level (0.40–0.69)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-gray-300 rounded" />
-                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Insignificant (&lt;0.40)</span>
+                      <span className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Low level (&lt;0.40)</span>
                     </div>
                   </div>
 
@@ -299,9 +299,9 @@ const Explainability = () => {
                         <h3 className="font-semibold text-gray-900">Feature Summary</h3>
                       </div>
                       <p className="text-sm text-gray-700">
-                        {primaryDrivers.length} Primary Driver{primaryDrivers.length !== 1 ? 's' : ''},{' '}
-                        {supportingFactor.length} Supporting Factor{supportingFactor.length !== 1 ? 's' : ''},{' '}
-                        {insignificant.length} Insignificant feature{insignificant.length !== 1 ? 's' : ''}.
+                        {primaryDrivers.length} high,{` `}
+                        {supportingFactor.length} medium,{` `}
+                        {insignificant.length} low scaled input values.
                       </p>
                     </div>
                   </div>
@@ -332,8 +332,8 @@ const Explainability = () => {
                     <p className="text-xl font-bold mb-4">{explainData.prediction_id}</p>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
-                        <span className="opacity-75">Predicted Value</span>
-                        <span className="font-semibold">${parseFloat(explainData.predicted_value).toFixed(2)}</span>
+                        <span className="opacity-75">Predicted Value (CSV units)</span>
+                        <span className="font-semibold">{parseFloat(explainData.predicted_value).toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="opacity-75">Confidence</span>
@@ -386,16 +386,16 @@ const Explainability = () => {
                         <span className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{f.name}</span>
                         <div className="flex items-center space-x-2">
                           <span className={`text-sm font-semibold ${
-                            f.category === 'Primary Driver'
+                            f.category === 'High level'
                               ? 'text-blue-600'
-                              : f.category === 'Supporting Factor'
+                              : f.category === 'Mid level'
                               ? 'text-sky-500'
                               : 'text-gray-400'
                           }`}>
                             {f.value.toFixed(2)}
                           </span>
                           <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${categoryBadge(f.category)}`}>
-                            {f.category === 'Primary Driver' ? 'P' : f.category === 'Supporting Factor' ? 'S' : 'I'}
+                            {f.category === 'High level' ? 'P' : f.category === 'Mid level' ? 'S' : 'I'}
                           </span>
                         </div>
                       </div>
@@ -414,7 +414,7 @@ const Explainability = () => {
                     <h4 className="font-semibold text-gray-900 mb-1 text-sm">Model Health Tip</h4>
                     <p className="text-xs text-gray-700">
                       {explainData
-                        ? `'${explainData.top_feature}' is the dominant driver. Monitor this feature for drift over time.`
+                        ? `'${explainData.top_feature}' has the highest scaled display value. This does not show how much it changed the model estimate.`
                         : 'Select a prediction to see model health insights.'}
                     </p>
                   </div>

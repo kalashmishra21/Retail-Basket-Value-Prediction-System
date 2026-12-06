@@ -14,7 +14,7 @@ const PAGE_SIZE = 5
  *  - Sort by Date replaced with calendar date-picker filter
  *  - Store location comes from DB (stable, deterministic, never random)
  *  - System Latency shows real measured API response time
- *  - Search filters by prediction_id OR store_location (client-side)
+ *  - Search filters by prediction_id (client-side)
  *  - Pagination: 5 per page, Previous/Next properly disabled
  *  - No Math.random() anywhere
  */
@@ -81,10 +81,10 @@ const Predictions = () => {
       hour: '2-digit', minute: '2-digit',
     })
 
-  // ── Client-side search (prediction_id + store_location) ────────────────────
+  // ── Client-side search ─────────────────────────────────────────────────────
   /**
    * filtered — memoized list after applying searchQuery.
-   * Searches prediction_id and store_location fields.
+   * Searches prediction identifiers.
    * Resets to page 1 via separate effect below.
    */
   const filtered = useMemo(() => {
@@ -92,8 +92,7 @@ const Predictions = () => {
     const q = searchQuery.toLowerCase()
     return predictions.filter(
       p =>
-        p.prediction_id.toLowerCase().includes(q) ||
-        (p.store_location || '').toLowerCase().includes(q)
+        p.prediction_id.toLowerCase().includes(q)
     )
   }, [predictions, searchQuery])
 
@@ -173,12 +172,12 @@ const Predictions = () => {
 
             {/* Search + Date filter + New Prediction */}
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 gap-3">
-              {/* Search — works on prediction_id and store_location */}
+              {/* Search by prediction ID */}
               <div className="w-full lg:max-w-sm relative">
                 <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <input aria-label="Search prediction IDs or stores" type="text" placeholder="Search prediction IDs or stores..."
+                <input aria-label="Search prediction IDs" type="text" placeholder="Search prediction IDs..."
                   value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                   className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm ${isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'border-gray-300 text-gray-900'}`}
                 />
@@ -223,7 +222,7 @@ const Predictions = () => {
               <table className="w-full">
                 <thead className={`${isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'} border-b`}>
                   <tr>
-                    {['Entry ID','Timestamp','Store Location','Predicted Value','Confidence','Status','Actions'].map(h => (
+                    {['Entry ID','Timestamp','Dataset Rows','Predicted Value (CSV units)','Confidence','Status','Actions'].map(h => (
                       <th key={h} className={`px-4 py-3 text-left text-xs font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-500'} uppercase`}>{h}</th>
                     ))}
                   </tr>
@@ -259,9 +258,8 @@ const Predictions = () => {
                       <tr key={pred.id} className={`${isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-50'} transition`}>
                         <td className={`px-4 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{pred.prediction_id}</td>
                         <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>{formatDate(pred.created_at)}</td>
-                        {/* store_location from DB — stable, never random */}
-                        <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-900'}`}>{pred.store_location || '—'}</td>
-                        <td className={`px-4 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${parseFloat(pred.predicted_value).toFixed(2)}</td>
+                        <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-900'}`}>{pred.dataset_rows_count ?? '—'}</td>
+                        <td className={`px-4 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{parseFloat(pred.predicted_value).toFixed(2)}</td>
                         <td className="px-4 py-4">
                           <div className="flex items-center space-x-2">
                             <div className={`w-16 ${isDarkMode ? 'bg-gray-600' : 'bg-gray-200'} rounded-full h-2`}>

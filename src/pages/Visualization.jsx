@@ -203,7 +203,7 @@ const Visualization = () => {
 
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
                   <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Average Bias</span>
-                  <p className={`text-4xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mt-2 mb-1`}>${summary.bias}</p>
+                  <p className={`text-4xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mt-2 mb-1`}>{summary.bias}</p>
                   <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
                     {summary.bias > 0 ? 'Overpredicting' : 'Underpredicting'}
                   </p>
@@ -222,7 +222,7 @@ const Visualization = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
                 {/* Scatter Plot: Actual vs Predicted */}
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
-                  <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-1`}>Actual vs. Predicted Values</h3>
+                  <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-1`}>Actual vs. Predicted Value (CSV units)s</h3>
                   <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>Correlation between ground truth and model estimations.</p>
                   {scatterData?.has_data ? (
                     <div className={`h-80 relative ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'} rounded-lg p-4`}>
@@ -339,8 +339,8 @@ const Visualization = () => {
               {/* Category Analysis - Real Data */}
               {categoryData?.has_data && (
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
-                  <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-1`}>Error Analysis by Category</h3>
-                  <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>Comparative accuracy metrics across different store locations.</p>
+                  <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-1`}>Error Analysis by Dataset</h3>
+                  <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>Comparative prediction errors for uploaded datasets.</p>
                   <div className="flex items-center space-x-4 mb-4">
                     {[['bg-blue-600','RMSE'],['bg-purple-600','MAE'],['bg-gray-400','Record Volume']].map(([c,l]) => (
                       <div key={l} className="flex items-center space-x-2">
