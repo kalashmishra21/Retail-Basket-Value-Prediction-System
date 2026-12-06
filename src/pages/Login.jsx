@@ -70,6 +70,7 @@ const Login = () => {
       localStorage.setItem('authToken', response.data.token)
       const userData = {
         ...response.data.user,
+        api_key: undefined,
         name: response.data.user.full_name || response.data.user.first_name || response.data.user.username
       }
       localStorage.setItem('currentUser', JSON.stringify(userData))

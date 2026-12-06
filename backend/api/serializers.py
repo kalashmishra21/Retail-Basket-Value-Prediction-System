@@ -49,6 +49,12 @@ class UserSerializer(serializers.ModelSerializer):
             return obj.first_name
         return obj.username
 
+    def validate_email(self, value):
+        email = value.strip().lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return email
+
 class UserRegistrationSerializer(serializers.ModelSerializer):
     """
     Serializer for new user registration with comprehensive validation
