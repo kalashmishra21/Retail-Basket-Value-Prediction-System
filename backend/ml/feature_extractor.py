@@ -86,7 +86,8 @@ def extract_features_from_csv(csv_path, customer_id=None):
         # Customer-level features (if CustomerID available)
         if 'CustomerID' in df.columns and not df['CustomerID'].isna().all():
             customer_invoices = df.groupby('CustomerID')['InvoiceNo'].nunique()
-            customer_avg_spend = df.groupby('CustomerID')['basket_value'].mean()
+            invoice_totals = df.groupby(['CustomerID', 'InvoiceNo'])['basket_value'].sum()
+            customer_avg_spend = invoice_totals.groupby(level='CustomerID').mean()
             
             # Get customer stats for the current customer
             current_customer = invoice_group['CustomerID'].iloc[0] if 'CustomerID' in invoice_group.columns else None

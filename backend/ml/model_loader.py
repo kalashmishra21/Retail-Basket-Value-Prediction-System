@@ -6,6 +6,7 @@ Uses native XGBoost format for version-safe loading.
 """
 
 import json
+import gzip
 from pathlib import Path
 import numpy as np
 import xgboost as xgb
@@ -33,53 +34,23 @@ class ModelLoader:
     def load_models(self):
         """
         Load all models and artifacts from disk.
-        Uses native XGBoost format (.json) for version-safe loading.
-        Falls back to pickle (.pkl) for backward compatibility.
+        Loads version-safe XGBoost JSON models compressed for distribution.
         """
         base_path = Path(__file__).parent
         
         try:
             print("🔄 Loading ML models...")
             
-            # Load XGBoost models using native format (preferred) or pickle (fallback)
-            main_json = base_path / 'xgboost_main.json'
-            main_pkl = base_path / 'xgboost_main.pkl'
-            
-            if main_json.exists():
-                self.model_main = xgb.Booster()
-                self.model_main.load_model(str(main_json))
-                print("  ✅ Main model loaded (native format)")
-            elif main_pkl.exists():
-                self.model_main = joblib.load(main_pkl)
-                print("  ✅ Main model loaded (pickle format - consider retraining)")
-            else:
-                raise FileNotFoundError("Main model not found")
-            
-            lower_json = base_path / 'xgboost_lower.json'
-            lower_pkl = base_path / 'xgboost_lower.pkl'
-            
-            if lower_json.exists():
-                self.model_lower = xgb.Booster()
-                self.model_lower.load_model(str(lower_json))
-                print("  ✅ Lower bound model loaded (native format)")
-            elif lower_pkl.exists():
-                self.model_lower = joblib.load(lower_pkl)
-                print("  ✅ Lower bound model loaded (pickle format - consider retraining)")
-            else:
-                raise FileNotFoundError("Lower bound model not found")
-            
-            upper_json = base_path / 'xgboost_upper.json'
-            upper_pkl = base_path / 'xgboost_upper.pkl'
-            
-            if upper_json.exists():
-                self.model_upper = xgb.Booster()
-                self.model_upper.load_model(str(upper_json))
-                print("  ✅ Upper bound model loaded (native format)")
-            elif upper_pkl.exists():
-                self.model_upper = joblib.load(upper_pkl)
-                print("  ✅ Upper bound model loaded (pickle format - consider retraining)")
-            else:
-                raise FileNotFoundError("Upper bound model not found")
+            def load_model(name):
+                path = base_path / f'xgboost_{name}.json.gz'
+                model = xgb.Booster()
+                model.load_model(bytearray(gzip.decompress(path.read_bytes())))
+                return model
+
+            self.model_main = load_model('main')
+            self.model_lower = load_model('lower')
+            self.model_upper = load_model('upper')
+            print("  ✅ Three compressed native XGBoost models loaded")
             
             # Load scaler (joblib is fine for sklearn objects with version lock)
             self.scaler = joblib.load(base_path / 'scaler.pkl')
@@ -168,6 +139,11 @@ class ModelLoader:
             pred_lower = float(self.model_lower.predict(X_scaled)[0])
             pred_upper = float(self.model_upper.predict(X_scaled)[0])
         
+        if not all(np.isfinite(v) for v in (pred_main, pred_lower, pred_upper)):
+            raise ValueError('Model returned a non-finite value')
+        if pred_main <= 0 or pred_lower > pred_main or pred_main > pred_upper:
+            raise ValueError('Model returned an invalid prediction interval')
+
         # Calculate margin of error
         interval_width = pred_upper - pred_lower
         margin_of_error = interval_width / 2
