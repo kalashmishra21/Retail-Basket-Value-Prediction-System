@@ -140,7 +140,15 @@ Open `http://localhost:3000`. Vite forwards `/api` to Django on port 8000. The r
 
 ### Deploy the frontend on Vercel
 
-Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Django HTTPS origin (for example, `https://api.example.com`) and redeploy the frontend. For backend hosts that supply `DATABASE_URL`, Django uses that connection in preference to the individual database settings. Run the Django migrations before serving requests.
+Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Django HTTPS origin (for example, `https://api.example.com`) and redeploy the frontend. Run the Django migrations before serving requests.
+
+### Supabase PostgreSQL
+
+The new `retail-basket-predictor` project in the `kalashmishra21` organization uses the private `retail` schema. The initial schema and 27 existing Django migration records were applied to the empty project. This app continues to use Django's account and token endpoints.
+
+On the **Django backend host**, copy the session pooler connection string from the Supabase project's **Connect** panel, including its database password. Set `DATABASE_URL` to that URI with `sslmode=require` and set `DB_SCHEMA=retail`. Keep the connection string and `SECRET_KEY` in the backend's private environment. For a backend with IPv6 connectivity, the project's direct PostgreSQL connection is also available. Set `FRONTEND_URL` to the frontend's HTTPS origin for password reset links.
+
+The applied SQL is recorded in [bootstrap_supabase.sql](backend/sql/bootstrap_supabase.sql) and [harden_private_schema.sql](backend/sql/harden_private_schema.sql). Tables have row-level security enabled with no Data API policies. The `anon` and `authenticated` roles cannot use this schema. Run `python manage.py migrate` on the configured Django backend to run post-migration permission setup and to apply future Django migrations. New private tables also need row-level security enabled.
 
 New predictions compare the model output with the mean of observed invoice totals from the uploaded CSV. Predictions created with earlier versions may have simulated actual values.
 
