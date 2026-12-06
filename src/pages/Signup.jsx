@@ -53,6 +53,7 @@ const Signup = () => {
       localStorage.setItem('authToken', response.data.token)
       localStorage.setItem('currentUser', JSON.stringify({
         ...user,
+        api_key: undefined,
         name: user.full_name || trimmedName,
       }))
       navigate('/dashboard')

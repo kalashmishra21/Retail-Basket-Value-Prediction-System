@@ -135,6 +135,7 @@ def logout_user(request):
     Logout authenticated user
     Destroys user session and clears authentication cookies
     """
+    Token.objects.filter(user=request.user).delete()
     logout(request)
     return Response({'message': 'Logout successful'}, status=status.HTTP_200_OK)
 
