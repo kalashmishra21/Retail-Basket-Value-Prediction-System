@@ -1,3 +1,4 @@
+import WorkspaceWelcome from '../components/WorkspaceWelcome'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { predictionAPI, metricsAPI } from '../services/api'
@@ -170,6 +171,8 @@ const Dashboard = () => {
         {/* ── Dashboard Content ── */}
         <main className={`flex-1 overflow-y-auto p-4 md:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
 
+          <WorkspaceWelcome />
+
           {/* ── Stats Cards ── */}
           <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3 lg:gap-6">
             <StatsCard
@@ -196,8 +199,8 @@ const Dashboard = () => {
             {/* ── Basket Value Trends Chart — real data from /api/metrics/trends/ ── */}
             <TrendChart
               trends={trends}
-              trendsLoading={trendsLoading}
-              onSync={() => { fetchDashboardData(); fetchTrends() }}
+              loading={trendsLoading}
+              onRefresh={() => { fetchDashboardData(); fetchTrends() }}
             />
 
             {/* ── Right column ── */}
