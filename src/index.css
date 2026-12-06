@@ -98,3 +98,7 @@ body {
 .retail-primary-button:disabled { opacity: .55; cursor: wait; }
 .retail-password-toggle { position: absolute; top: 0; right: .25rem; bottom: 0; padding: 0 .8rem; color: #115247; font-weight: 600; }
 .retail-form-error { margin-bottom: 1rem; padding: .75rem; border: 1px solid #f2c3bf; border-radius: .6rem; background: #fff3f2; color: #a42727; font-size: .875rem; }
+
+.retail-field-hint { margin-top: .4rem; font-size: .75rem; line-height: 1.5; color: #52635d; }
+.retail-field-error { margin-top: .4rem; font-size: .8rem; color: #a42727; }
+.retail-form-input[aria-invalid="true"] { border-color: #c23c39; }

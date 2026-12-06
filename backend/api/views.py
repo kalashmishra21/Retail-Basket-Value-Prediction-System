@@ -82,7 +82,11 @@ def health_check(request):
 def register_user(request):
     serializer = UserRegistrationSerializer(data=request.data)
     if serializer.is_valid():
-        user = serializer.save()
+        from django.db import IntegrityError
+        try:
+            user = serializer.save()
+        except IntegrityError:
+            return Response({'email': ['An account with this email already exists.']}, status=status.HTTP_400_BAD_REQUEST)
         token, _ = Token.objects.get_or_create(user=user)
         return Response({
             'message': 'User registered successfully',
@@ -103,20 +107,17 @@ def login_user(request):
         email = serializer.validated_data['email']
         password = serializer.validated_data['password']
         
-        try:
-            user = User.objects.get(email=email)
-            user = authenticate(request, username=user.username, password=password)
-            
-            if user:
-                login(request, user)
-                token, _ = Token.objects.get_or_create(user=user)
-                return Response({
-                    'message': 'Login successful',
-                    'token': token.key,
-                    'user': UserSerializer(user).data
-                }, status=status.HTTP_200_OK)
-        except User.DoesNotExist:
-            pass
+        matched_user = User.objects.filter(email__iexact=email.strip()).first()
+        user = authenticate(request, username=matched_user.username, password=password) if matched_user else None
+
+        if user:
+            login(request, user)
+            token, _ = Token.objects.get_or_create(user=user)
+            return Response({
+                'message': 'Login successful',
+                'token': token.key,
+                'user': UserSerializer(user).data
+            }, status=status.HTTP_200_OK)
         
         return Response({
             'error': 'Invalid email or password'
