@@ -49,6 +49,10 @@ const Signup = () => {
         first_name: nameParts[0],
         last_name: nameParts.slice(1).join(' '),
       })
+      if (typeof response.data !== 'object' || !response.data?.token || !response.data?.user) {
+        setErrors({ general: 'The website responded, but its account API is not connected to Django. Set VITE_API_URL to the backend address in Vercel, then redeploy.' })
+        return
+      }
       const user = response.data.user
       localStorage.setItem('authToken', response.data.token)
       localStorage.setItem('currentUser', JSON.stringify({
@@ -63,8 +67,18 @@ const Signup = () => {
         setErrors({ email: Array.isArray(data.email) ? data.email[0] : data.email })
       } else if (data?.password) {
         setErrors({ password: Array.isArray(data.password) ? data.password[0] : data.password })
+      } else if (data?.confirm_password) {
+        setErrors({ confirmPassword: Array.isArray(data.confirm_password) ? data.confirm_password[0] : data.confirm_password })
+      } else if (!requestError.response) {
+        setErrors({ general: 'The account service could not be reached. The backend may be offline or not connected to this website.' })
+      } else if (requestError.response.status === 404) {
+        setErrors({ general: 'This website is missing its backend API connection. Configure VITE_API_URL with the Django API address and redeploy.' })
+      } else if (requestError.response.status >= 500) {
+        setErrors({ general: 'The backend received the request but could not create the account. Check that database migrations have run and review the backend logs.' })
+      } else if (data?.detail) {
+        setErrors({ general: data.detail })
       } else {
-        setErrors({ general: 'Unable to create your account. Please try again.' })
+        setErrors({ general: 'Account could not be created. Review the form and try again.' })
       }
     } finally {
       setIsLoading(false)
@@ -92,7 +106,7 @@ const Signup = () => {
         <section className="retail-login-card" aria-labelledby="signup-title">
           <h2 id="signup-title">Create account</h2>
           <p className="retail-login-hint">Get started with your retail prediction workspace.</p>
-          {errors.general && <p className="retail-form-error" role="alert">{errors.general}</p>}
+          {errors.general && <p className="retail-form-error" role="alert" aria-live="polite">{errors.general}</p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="retail-form-label" htmlFor="signup-name">Full name</label>
