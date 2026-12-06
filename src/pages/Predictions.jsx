@@ -115,34 +115,34 @@ const Predictions = () => {
   if (!currentUser) return null
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
 
       {/* ── Sidebar ── */}
       <Sidebar currentUser={currentUser} activeMenu="Predictions" onLogout={handleLogout} />
 
       {/* ── Main ── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-8 py-4`}>
+      <div className="min-w-0 flex-1 flex flex-col">
+        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 sm:px-8 py-4`}>
           <div className="flex items-center justify-between">
             <div className={`flex items-center space-x-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
               <span>›</span>
               <span className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Prediction Entries</span>
             </div>
             <div onClick={() => navigate('/settings')}
-              className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
+              className="w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
               {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
           </div>
         </header>
 
-        <main className={`flex-1 overflow-y-auto p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <main className={`flex-1 p-4 sm:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
           <h1 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-2`}>Predictions</h1>
           <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-8`}>
             Monitor and manage all recent basket value inference entries.
           </p>
 
           {/* ── Stats Cards ── */}
-          <div className="grid grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-8">
             <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
               <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-1`}>TOTAL TODAY</p>
               <p className={`text-3xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{isLoading ? '—' : totalToday}</p>
@@ -169,30 +169,30 @@ const Predictions = () => {
           </div>
 
           {/* ── Table Card ── */}
-          <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
+          <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-4 sm:p-6 min-w-0`}>
 
             {/* Search + Date filter + New Prediction */}
-            <div className="flex items-center justify-between mb-6 gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 gap-3">
               {/* Search — works on prediction_id and store_location */}
-              <div className="flex-1 max-w-sm relative">
+              <div className="w-full lg:max-w-sm relative">
                 <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <input type="text" placeholder="Search prediction IDs or stores..."
+                <input aria-label="Search prediction IDs or stores" type="text" placeholder="Search prediction IDs or stores..."
                   value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                   className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm ${isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'border-gray-300 text-gray-900'}`}
                 />
               </div>
 
               {/* Calendar date filter — replaces "Sort by Date" button */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <input type="date"
+                <input aria-label="Filter by date" type="date"
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
-                  className={`px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300 text-gray-900'}`}
+                  className={`min-w-0 flex-1 lg:flex-none px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300 text-gray-900'}`}
                 />
                 {dateFilter && (
                   <button onClick={() => setDateFilter('')}
@@ -203,7 +203,7 @@ const Predictions = () => {
               </div>
 
               <button onClick={() => navigate('/upload')}
-                className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition flex items-center space-x-2">
+                className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition flex items-center justify-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
@@ -323,11 +323,7 @@ const Predictions = () => {
 
           {/* Footer */}
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>

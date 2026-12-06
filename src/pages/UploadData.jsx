@@ -294,12 +294,12 @@ const UploadData = () => {
   if (!currentUser) return null
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
       <Sidebar currentUser={currentUser} activeMenu="Upload Data" onLogout={handleLogout} />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-8 py-4`}>
+      <div className="min-w-0 flex-1 flex flex-col">
+        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 sm:px-8 py-4`}>
           <div className="flex items-center justify-between">
             <div className={`flex items-center space-x-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
               <span>›</span>
@@ -308,7 +308,7 @@ const UploadData = () => {
             <div className="flex items-center space-x-4">
               <div 
                 onClick={() => navigate('/settings')}
-                className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition"
+                className="w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition"
                 title="Go to Settings"
               >
                 {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -317,7 +317,7 @@ const UploadData = () => {
           </div>
         </header>
 
-        <main className={`flex-1 overflow-y-auto p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <main className={`flex-1 p-4 sm:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
           {showProcessing ? (
             /* Processing View */
             <div>
@@ -345,7 +345,7 @@ const UploadData = () => {
                 </div>
 
                 {/* Processing Steps */}
-                <div className="grid grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
                   <div className={`text-center ${processingProgress >= 25 ? 'opacity-100' : 'opacity-50'}`}>
                     <div className={`w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center ${processingProgress >= 25 ? 'bg-green-100' : 'bg-gray-100'}`}>
                       {processingProgress >= 25 ? (
@@ -407,7 +407,7 @@ const UploadData = () => {
               </div>
 
               {/* Process Details & Logs */}
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
                   <h3 className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-4`}>PROCESS DETAILS</h3>
                   <div className="space-y-3">
@@ -480,7 +480,7 @@ const UploadData = () => {
             <div>
               <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-blue-900'} mb-1`}>Preparation Guide</h3>
               <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-blue-800'}`}>
-                Ensure your dataset includes mandatory columns: <span className="font-mono">transaction_id</span>, <span className="font-mono">item_id</span>, and <span className="font-mono">item_list</span>. Supported formats: .csv, .json. Maximum file size: 50MB.
+                Your CSV needs <span className="font-mono">InvoiceNo</span>, <span className="font-mono">Quantity</span>, <span className="font-mono">UnitPrice</span>, and <span className="font-mono">InvoiceDate</span> columns. Upload a CSV file to continue.
               </p>
             </div>
           </div>
@@ -501,7 +501,7 @@ const UploadData = () => {
                   type="file"
                   id="file-upload"
                   className="hidden"
-                  accept=".csv,.json,.xlsx"
+                  accept=".csv,text/csv"
                   onChange={handleFileUpload}
                 />
                 <label htmlFor="file-upload" className="cursor-pointer">
@@ -510,7 +510,7 @@ const UploadData = () => {
                   </svg>
                   <p className={`text-lg font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>Drag and drop files here</p>
                   <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>or click to browse</p>
-                  <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-400'} mt-2`}>Supports .csv, .json, .xlsx up to 50MB</p>
+                  <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-400'} mt-2`}>CSV files only</p>
                 </label>
               </div>
             ) : (
@@ -548,7 +548,7 @@ const UploadData = () => {
 
                 {/* Validation Results */}
                 {uploadProgress === 100 && (
-                  <div className="grid grid-cols-2 gap-6 mb-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-6">
                     <div className={`border ${isDarkMode ? 'border-gray-700 bg-gray-700' : 'border-gray-200 bg-white'} rounded-lg p-4`}>
                       <div className="flex items-center space-x-2 mb-3">
                         <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -603,7 +603,7 @@ const UploadData = () => {
 
                 {/* Data Stats — real values from file parsing, no random */}
                 {uploadProgress === 100 && (
-                  <div className="grid grid-cols-2 gap-6 mb-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-6">
                     <div className="text-center">
                       <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-1`}>TOTAL ROWS</p>
                       <p className={`text-3xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{dataStats.totalRows.toLocaleString()}</p>
@@ -640,11 +640,7 @@ const UploadData = () => {
 
           {/* Footer */}
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>
