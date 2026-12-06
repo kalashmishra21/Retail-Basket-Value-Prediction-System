@@ -19,6 +19,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import api_view, permission_classes, action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth import get_user_model
@@ -233,6 +234,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
         import os
         from django.conf import settings
         import uuid
+        import csv
         import pandas as pd
         
         # Get uploaded file from request
@@ -250,6 +252,8 @@ class DatasetViewSet(viewsets.ModelViewSet):
                 {'error': 'Invalid file format. Only CSV files are supported.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        if uploaded_file.size > 50 * 1024 * 1024:
+            return Response({'error': 'CSV file exceeds the 50 MB limit.'}, status=status.HTTP_400_BAD_REQUEST)
         
         # Create uploads directory if it doesn't exist
         upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
@@ -321,14 +325,17 @@ class DatasetViewSet(viewsets.ModelViewSet):
             )
         
         # Create dataset record
+        with open(file_path, newline='', encoding='latin1') as csv_file:
+            row_count = max(0, sum(1 for row in csv.reader(csv_file)) - 1)
+
         dataset = Dataset.objects.create(
             user=request.user,
             filename=request.data.get('filename', uploaded_file.name),
             file_path=file_path,
-            file_size=int(request.data.get('file_size', uploaded_file.size)),
-            rows_count=int(request.data.get('rows_count', 0)) if request.data.get('rows_count') else None,
-            columns_count=int(request.data.get('columns_count', 0)) if request.data.get('columns_count') else None,
-            status=request.data.get('status', 'uploaded')
+            file_size=uploaded_file.size,
+            rows_count=row_count,
+            columns_count=len(df.columns),
+            status='uploaded'
         )
         
         serializer = self.get_serializer(dataset)
@@ -381,10 +388,10 @@ class PredictionViewSet(viewsets.ModelViewSet):
         dataset = serializer.validated_data.get('dataset')
         
         if not dataset:
-            raise ValueError("Dataset is required for prediction")
+            raise ValidationError({'dataset': 'Dataset is required for prediction.'})
         
         if not ml_model:
-            raise ValueError("ML model not loaded. Please contact administrator.")
+            raise ValidationError({'model': 'ML model is unavailable. Please contact the administrator.'})
         
         # Create prediction record first with 'processing' status
         # Set default values for required fields
@@ -406,24 +413,27 @@ class PredictionViewSet(viewsets.ModelViewSet):
             prediction_result = ml_model.predict(features)
             logger.info(f"Prediction result: {prediction_result}")
             
-            # Compare the forecast with the mean observed basket total in this CSV.
+            # Compare with the same latest invoice used by feature extraction.
             df = pd.read_csv(dataset.file_path, encoding='latin1', on_bad_lines='skip')
             df = df.dropna(subset=['InvoiceNo'])
             df = df[(df['Quantity'] > 0) & (df['UnitPrice'] > 0)].copy()
+            df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'], errors='coerce')
+            df = df.dropna(subset=['InvoiceDate'])
+            latest_invoice = df.groupby('InvoiceNo')['InvoiceDate'].max().idxmax()
+            df = df[df['InvoiceNo'] == latest_invoice]
             df['basket_value'] = df['Quantity'] * df['UnitPrice']
-            actual_basket_value = df.groupby('InvoiceNo')['basket_value'].sum().mean()
+            actual_basket_value = df['basket_value'].sum()
 
             # Update prediction with ML model results
-            prediction.predicted_value = max(0.0, prediction_result['predicted_value'])  # Ensure non-negative
-            prediction.actual_value = round(actual_basket_value, 2)
+            prediction.predicted_value = prediction_result['predicted_value']
+            prediction.actual_value = round(float(actual_basket_value), 2)
             prediction.confidence = prediction_result['confidence']
             prediction.is_outlier = prediction_result.get('is_outlier', False)
             prediction.outlier_score = prediction_result.get('outlier_score', 0.0)
             prediction.status = 'completed'
             
-            # Deterministic store location
-            store_num = (hash(prediction.prediction_id) % 50) + 1
-            prediction.store_location = f"Store #{store_num}"
+            # This dataset has no store identifier; do not invent one.
+            prediction.store_location = ''
             
             prediction.save()
             logger.info(f"Prediction completed: {prediction.prediction_id}")
@@ -474,7 +484,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
             logger.info(f"Prediction marked as failed: {prediction.prediction_id}")
             
             # Re-raise error to return proper error response to frontend
-            raise ValueError(f"Failed to generate prediction: {str(e)}")
+            raise ValidationError({'model': 'Could not generate a reliable prediction for this dataset.'}) from e
 
     @action(detail=True, methods=['get'], url_path='download')
     def download(self, request, pk=None):

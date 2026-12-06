@@ -17,6 +17,7 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import joblib
 import json
+import gzip
 from pathlib import Path
 import warnings
 warnings.filterwarnings('ignore')
@@ -30,7 +31,7 @@ print("="*80)
 # ============================================================================
 print("\n[1/9] Loading dataset...")
 
-data_path = Path(__file__).parent.parent / 'Data' / 'Online Retail.csv'
+data_path = Path(__file__).resolve().parents[2] / 'Data' / 'Online Retail.csv'
 print(f"Reading from: {data_path}")
 
 try:
@@ -272,25 +273,10 @@ print("\n[9/9] Saving models and artifacts...")
 
 save_dir = Path(__file__).parent
 
-# Save models in native XGBoost format (version-safe)
-model_main.get_booster().save_model(str(save_dir / 'xgboost_main.json'))
-print("  ✅ Saved: xgboost_main.json (native format)")
-
-model_lower.get_booster().save_model(str(save_dir / 'xgboost_lower.json'))
-print("  ✅ Saved: xgboost_lower.json (native format)")
-
-model_upper.get_booster().save_model(str(save_dir / 'xgboost_upper.json'))
-print("  ✅ Saved: xgboost_upper.json (native format)")
-
-# Also save pickle versions for backward compatibility
-joblib.dump(model_main, save_dir / 'xgboost_main.pkl')
-print("  ✅ Saved: xgboost_main.pkl (backward compatibility)")
-
-joblib.dump(model_lower, save_dir / 'xgboost_lower.pkl')
-print("  ✅ Saved: xgboost_lower.pkl (backward compatibility)")
-
-joblib.dump(model_upper, save_dir / 'xgboost_upper.pkl')
-print("  ✅ Saved: xgboost_upper.pkl (backward compatibility)")
+for name, model in [('main', model_main), ('lower', model_lower), ('upper', model_upper)]:
+    payload = model.get_booster().save_raw(raw_format='json')
+    (save_dir / f'xgboost_{name}.json.gz').write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+    print(f"  ✅ Saved: xgboost_{name}.json.gz")
 
 # Save scaler
 joblib.dump(scaler, save_dir / 'scaler.pkl')
@@ -333,15 +319,15 @@ version_metadata = {
     'model_version': '1.0.0',
     'training_date': datetime.now().strftime('%Y-%m-%d'),
     'xgboost_version': xgb.__version__,
-    'scikit_learn_version': '1.4.0',  # From requirements.txt
+    'scikit_learn_version': __import__('sklearn').__version__,
     'numpy_version': np.__version__,
     'pandas_version': pd.__version__,
     'python_version': f"{sys.version_info.major}.{sys.version_info.minor}",
-    'model_format': 'native_json',
+    'model_format': 'native_json_gzip',
     'models': {
-        'main': 'xgboost_main.json',
-        'lower': 'xgboost_lower.json',
-        'upper': 'xgboost_upper.json',
+        'main': 'xgboost_main.json.gz',
+        'lower': 'xgboost_lower.json.gz',
+        'upper': 'xgboost_upper.json.gz',
         'scaler': 'scaler.pkl'
     },
     'performance': {
@@ -349,7 +335,7 @@ version_metadata = {
         'rmse': float(test_rmse),
         'mae': float(test_mae)
     },
-    'notes': 'Models saved in native XGBoost JSON format for version-safe loading. Pickle versions kept for backward compatibility.'
+    'notes': 'Models saved as compressed native XGBoost JSON.'
 }
 
 with open(save_dir / 'model_version.json', 'w') as f:

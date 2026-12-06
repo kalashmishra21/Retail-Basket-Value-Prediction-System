@@ -1,22 +1,22 @@
 {
   "model_version": "1.0.0",
-  "training_date": "2026-04-29",
+  "training_date": "2026-12-06",
   "xgboost_version": "2.0.3",
   "scikit_learn_version": "1.4.0",
   "numpy_version": "1.26.4",
   "pandas_version": "2.2.0",
-  "python_version": "3.11",
-  "model_format": "native_json",
+  "python_version": "3.12",
+  "model_format": "native_json_gzip",
   "models": {
-    "main": "xgboost_main.json",
-    "lower": "xgboost_lower.json",
-    "upper": "xgboost_upper.json",
+    "main": "xgboost_main.json.gz",
+    "lower": "xgboost_lower.json.gz",
+    "upper": "xgboost_upper.json.gz",
     "scaler": "scaler.pkl"
   },
   "performance": {
-    "r2": 0.9073,
-    "rmse": 122.27,
-    "mae": 62.54
+    "r2": 0.9102227266188138,
+    "rmse": 120.3368006158188,
+    "mae": 61.601043725742045
   },
-  "notes": "Models saved in native XGBoost JSON format for version-safe loading. Pickle versions kept for backward compatibility."
+  "notes": "Models saved as compressed native XGBoost JSON."
 }

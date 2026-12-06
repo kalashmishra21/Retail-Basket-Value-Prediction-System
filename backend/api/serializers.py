@@ -177,6 +177,12 @@ class PredictionSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['user', 'prediction_id', 'created_at', 'store_location']
 
+    def validate_dataset(self, value):
+        request = self.context.get('request')
+        if request and value and value.user_id != request.user.id:
+            raise serializers.ValidationError('Dataset not found.')
+        return value
+
     def get_dataset_rows_count(self, obj):
         """Return rows_count from the linked Dataset, or None if not linked."""
         if obj.dataset:
