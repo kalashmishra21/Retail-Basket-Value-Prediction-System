@@ -119,12 +119,12 @@ const PredictionResult = () => {
   const impactDrivers = generateImpactDrivers(predictedValue)
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
       <Sidebar currentUser={currentUser} activeMenu="Predictions" onLogout={handleLogout} />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-8 py-4`}>
+      <div className="min-w-0 flex-1 flex flex-col">
+        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 sm:px-8 py-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <button
@@ -143,7 +143,7 @@ const PredictionResult = () => {
             <div className="flex items-center space-x-4">
               <div 
                 onClick={() => navigate('/settings')}
-                className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition"
+                className="w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition"
                 title="Go to Settings"
               >
                 {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -152,7 +152,7 @@ const PredictionResult = () => {
           </div>
         </header>
 
-        <main className={`flex-1 overflow-y-auto p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <main className={`flex-1 p-4 sm:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
           {/* Low Confidence Alert */}
           {confidence < 70 && (
             <div className={`${isDarkMode ? 'bg-orange-900/30 border-orange-800' : 'bg-orange-50 border-orange-200'} rounded-xl border p-6 mb-6`}>
@@ -221,9 +221,9 @@ const PredictionResult = () => {
           
           {/* Main Result Card */}
           <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-8 mb-8`}>
-            <div className="grid grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-8">
               {/* Predicted Value */}
-              <div className="col-span-2">
+              <div className="md:col-span-2 min-w-0">
                 <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-2`}>PREDICTED BASKET VALUE</p>
                 <div className="flex items-baseline space-x-2 mb-4">
                   <span className={`text-6xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${predictedValue.toFixed(2)}</span>
@@ -292,7 +292,7 @@ const PredictionResult = () => {
           </div>
 
           {/* Charts Section */}
-          <div className="grid grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
             {/* Value Distribution */}
             <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
               <div className="flex items-center justify-between mb-6">
@@ -380,7 +380,7 @@ const PredictionResult = () => {
           </div>
 
           {/* Additional Insights */}
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
             <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
               <div className="flex items-center space-x-3 mb-3">
                 <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -414,11 +414,7 @@ const PredictionResult = () => {
 
           {/* Footer */}
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>

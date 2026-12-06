@@ -108,13 +108,13 @@ const Dashboard = () => {
   if (!currentUser) return null
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
 
       {/* ── Sidebar ── */}
       <Sidebar currentUser={currentUser} activeMenu="Dashboard" onLogout={handleLogout} />
 
       {/* ── Main ── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="min-w-0 flex-1 flex flex-col">
 
         {/* Header */}
         <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 py-4 md:px-8`}>
@@ -132,14 +132,14 @@ const Dashboard = () => {
               </button>
               <div className="relative profile-dropdown">
                 <div onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
+                  className="w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
                   {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 {showProfileMenu && (
                   <div className={`absolute right-0 mt-2 w-64 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-lg shadow-lg border py-2 z-50`}>
                     <div className={`px-4 py-3 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
                       <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white font-medium">
+                        <div className="w-10 h-10 bg-[#115247] rounded-full flex items-center justify-center text-white font-medium">
                           {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -206,14 +206,14 @@ const Dashboard = () => {
               <div className={`${isDarkMode ? 'bg-blue-900 border-blue-800' : 'bg-blue-50 border-blue-100'} rounded-xl p-6 border`}>
                 <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-2`}>Get New Predictions</h3>
                 <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'} mb-4`}>Upload your latest retail transaction CSV to generate new insights.</p>
-                <div onClick={() => navigate('/upload')}
-                  className={`border-2 border-dashed ${isDarkMode ? 'border-blue-700 bg-gray-800 hover:bg-gray-700' : 'border-blue-300 bg-white hover:bg-blue-50'} rounded-lg p-6 text-center mb-4 cursor-pointer transition`}>
+                <button type="button" onClick={() => navigate('/upload')}
+                  className={`w-full border-2 border-dashed ${isDarkMode ? 'border-blue-700 bg-gray-800 hover:bg-gray-700' : 'border-blue-300 bg-white hover:bg-blue-50'} rounded-lg p-6 text-center mb-4 cursor-pointer transition`}>
                   <svg className="w-10 h-10 text-blue-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
-                  <p className={`text-sm font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'} mb-1`}>Drag and drop files here</p>
-                  <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Supports .csv, .xlsx up to 80MB</p>
-                </div>
+                  <p className={`text-sm font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'} mb-1`}>Open the upload workspace</p>
+                  <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>CSV transaction data</p>
+                </button>
                 <button onClick={() => navigate('/upload')}
                   className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition flex items-center justify-center space-x-2">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -340,11 +340,7 @@ const Dashboard = () => {
 
           {/* Footer */}
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>

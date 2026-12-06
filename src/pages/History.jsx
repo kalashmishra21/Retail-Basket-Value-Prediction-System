@@ -153,27 +153,27 @@ const History = () => {
   if (!currentUser) return null
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
 
       {/* ── Sidebar ── */}
       <Sidebar currentUser={currentUser} activeMenu="History" onLogout={handleLogout} />
 
       {/* ── Main ── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-8 py-4`}>
+      <div className="min-w-0 flex-1 flex flex-col">
+        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 sm:px-8 py-4`}>
           <div className="flex items-center justify-between">
             <div className={`flex items-center space-x-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
               <span>›</span>
               <span className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Prediction History</span>
             </div>
             <div onClick={() => navigate('/settings')}
-              className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
+              className="w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium cursor-pointer hover:opacity-80 transition">
               {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
           </div>
         </header>
 
-        <main className={`flex-1 overflow-y-auto p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <main className={`flex-1 p-4 sm:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
 
           {/* Title — Export button removed */}
           <div className="mb-8">
@@ -184,7 +184,7 @@ const History = () => {
           </div>
 
           {/* ── Stats Cards ── */}
-          <div className="grid grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-8">
             {[
               { label: 'TOTAL PREDICTIONS', value: totalCount, sub: 'All time' },
               { label: 'SUCCESS RATE',       value: successRate, sub: 'Completed predictions' },
@@ -368,11 +368,7 @@ const History = () => {
 
           {/* Footer */}
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>

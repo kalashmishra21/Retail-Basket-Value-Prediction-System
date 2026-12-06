@@ -119,27 +119,27 @@ const Visualization = () => {
   if (!currentUser) return null
 
   return (
-    <div className={`flex h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`retail-workspace flex min-h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Sidebar currentUser={currentUser} activeMenu="Visualization" onLogout={handleLogout} />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-8 py-4`}>
+      <div className="min-w-0 flex-1 flex flex-col">
+        <header className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b px-4 sm:px-8 py-4`}>
           <div className="flex items-center justify-between">
             <div className={`flex items-center space-x-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
               <span>›</span>
               <span className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Visualization</span>
             </div>
             <div className="flex items-center space-x-4">
-              <div className={`w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium`}>
+              <div className={`w-8 h-8 bg-[#115247] rounded-full flex items-center justify-center text-white text-sm font-medium`}>
                 {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
               </div>
             </div>
           </div>
         </header>
 
-        <main className={`flex-1 overflow-y-auto p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-          <div className="flex items-center justify-between mb-8">
+        <main className={`flex-1 p-4 sm:p-8 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
               <h1 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-2`}>Model Analysis Gallery</h1>
               <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Real-time visual breakdown from database predictions.</p>
@@ -192,7 +192,7 @@ const Visualization = () => {
           ) : (
             <>
               {/* Top Metrics - Real Data */}
-              <div className="grid grid-cols-3 gap-6 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6 mb-8">
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
                   <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Variance explained (R²)</span>
                   <p className={`text-4xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mt-2 mb-1`}>{summary.r2}</p>
@@ -219,7 +219,7 @@ const Visualization = () => {
               </div>
 
               {/* Main Charts - Real Data */}
-              <div className="grid grid-cols-2 gap-6 mb-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
                 {/* Scatter Plot: Actual vs Predicted */}
                 <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl border p-6`}>
                   <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-1`}>Actual vs. Predicted Values</h3>
@@ -395,11 +395,7 @@ const Visualization = () => {
           )}
 
           <div className={`mt-8 flex items-center justify-between text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-            <p>© 2024 Retail Basket Value Prediction System</p>
-            <div className="flex items-center space-x-4">
-              <span>System Status: Online</span>
-              <span>v1.2.0-beta</span>
-            </div>
+            <p>Retail Basket Value Prediction System</p>
           </div>
         </main>
       </div>
