@@ -840,16 +840,16 @@ def metrics_snapshots(request):
 @permission_classes([IsAuthenticated])
 def get_explainability(request, prediction_id):
     """
-    Returns real feature importance data for a specific prediction.
+    Returns normalized input values recorded for a specific prediction.
 
     Algorithm:
     1. Fetch the Prediction record (must belong to current user).
     2. Load the associated PredictionFeatures.feature_data (JSON dict of
        raw feature values in [0, 1] range stored at prediction creation time).
     3. Classify each feature into a category based on its value:
-         - Primary Driver   : value >= 0.70
-         - Supporting Factor: 0.40 <= value < 0.70
-         - Insignificant    : value < 0.40
+         - High level: value >= 0.70
+         - Mid level : 0.40 <= value < 0.70
+         - Low level : value < 0.40
     4. Sort features by value descending so the UI renders them ranked.
     5. Return prediction metadata + ranked feature list.
 
@@ -880,12 +880,12 @@ def get_explainability(request, prediction_id):
         )
 
     def classify(value):
-        """Classify a normalized feature importance value into a category."""
+        """Group recorded normalized input values for display."""
         if value >= 0.70:
-            return 'Primary Driver'
+            return 'High level'
         elif value >= 0.40:
-            return 'Supporting Factor'
-        return 'Insignificant'
+            return 'Mid level'
+        return 'Low level'
 
     # Build ranked feature list
     features = sorted(
@@ -901,12 +901,12 @@ def get_explainability(request, prediction_id):
         reverse=True
     )
 
-    # Derive a simple insight from the top feature
+    # Describe the highest input level without implying model attribution.
     top = features[0] if features else None
     insight = (
-        f"'{top['name']}' is the strongest predictor for this prediction "
-        f"(importance score: {top['value']})."
-        if top else "No dominant feature detected."
+        f"'{top['name']}' has the highest normalized input value ({top['value']}). "
+        "This is not a model contribution score."
+        if top else "No recorded features available."
     )
 
     return Response({
@@ -1013,8 +1013,7 @@ def visualization_error_distribution(request):
 @permission_classes([IsAuthenticated])
 def visualization_category_analysis(request):
     """
-    Returns category-wise RMSE, MAE, and volume analysis using real actual values.
-    Groups predictions by store_location as category proxy.
+    Returns RMSE, MAE, and volume grouped by the uploaded dataset.
     """
     try:
         from django.db.models import Count
@@ -1035,10 +1034,9 @@ def visualization_category_analysis(request):
                 'message': 'No predictions with actual values available yet'
             })
 
-        # Group by store_location (category proxy)
-        categories_data = predictions.values('store_location').annotate(
+        categories_data = predictions.values('dataset_id', 'dataset__filename').annotate(
             count=Count('id')
-        ).order_by('-count')[:6]  # Top 6 categories
+        ).order_by('-count')[:6]
 
         categories = []
         rmse_values = []
@@ -1046,8 +1044,8 @@ def visualization_category_analysis(request):
         volumes = []
 
         for cat_data in categories_data:
-            store_loc = cat_data['store_location']
-            cat_preds = predictions.filter(store_location=store_loc)
+            dataset_id = cat_data['dataset_id']
+            cat_preds = predictions.filter(dataset_id=dataset_id)
             
             predicted_vals = np.array([float(p.predicted_value) for p in cat_preds])
             actual_vals = np.array([float(p.actual_value) for p in cat_preds])
@@ -1055,7 +1053,7 @@ def visualization_category_analysis(request):
             rmse = np.sqrt(np.mean((predicted_vals - actual_vals) ** 2))
             mae = np.mean(np.abs(predicted_vals - actual_vals))
             
-            categories.append(store_loc)
+            categories.append(cat_data['dataset__filename'] or 'Deleted dataset')
             rmse_values.append(round(float(rmse), 2))
             mae_values.append(round(float(mae), 2))
             volumes.append(cat_data['count'])

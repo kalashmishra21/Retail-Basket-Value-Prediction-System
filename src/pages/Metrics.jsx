@@ -276,9 +276,8 @@ const Metrics = () => {
                           <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{snapshots.best.prediction_id}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-green-600">Error</p>
-                          <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-900'}`}>{snapshots.best.store_location}</p>
-                          <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>${snapshots.best.error}</p>
+                          <p className="font-semibold text-green-600">Signed error</p>
+                          <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{snapshots.best.error}</p>
                         </div>
                       </div>
                       <div className={`flex items-center justify-between p-4 ${isDarkMode ? 'bg-red-900/30' : 'bg-red-50'} rounded-lg`}>
@@ -287,9 +286,8 @@ const Metrics = () => {
                           <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{snapshots.worst.prediction_id}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-red-600">Error</p>
-                          <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-900'}`}>{snapshots.worst.store_location}</p>
-                          <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>${snapshots.worst.error}</p>
+                          <p className="font-semibold text-red-600">Signed error</p>
+                          <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{snapshots.worst.error}</p>
                         </div>
                       </div>
                     </div>
@@ -317,7 +315,7 @@ const Metrics = () => {
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 text-white flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-bold mb-1">Want to understand why?</h3>
-                  <p className="text-sm opacity-90">View feature importance and individual prediction contributions.</p>
+                  <p className="text-sm opacity-90">Review the recorded input values used for each prediction.</p>
                 </div>
                 <button 
                   onClick={() => navigate('/explainability')}

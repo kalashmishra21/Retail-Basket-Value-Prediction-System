@@ -224,7 +224,7 @@ const History = () => {
               <table className="w-full">
                 <thead className={`${isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'} border-b`}>
                   <tr>
-                    {['Prediction ID','Batch Name','Processed Date','Rows','Predicted Value','Confidence','Status',''].map(h => (
+                    {['Prediction ID','Batch Name','Processed Date','Rows','Predicted Value (CSV units)','Confidence','Status',''].map(h => (
                       <th key={h} className={`px-6 py-3 text-left text-xs font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-500'} uppercase`}>{h}</th>
                     ))}
                   </tr>
@@ -263,7 +263,7 @@ const History = () => {
                           {/* rows_count stored in Dataset model, linked via prediction.dataset */}
                           {record.dataset_rows_count ?? '—'}
                         </td>
-                        <td className={`px-6 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${parseFloat(record.predicted_value).toFixed(2)}</td>
+                        <td className={`px-6 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{parseFloat(record.predicted_value).toFixed(2)}</td>
                         <td className={`px-6 py-4 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-900'}`}>{parseFloat(record.confidence).toFixed(2)}%</td>
                         <td className="px-6 py-4">
                           {record.status === 'completed' && <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">Completed</span>}
