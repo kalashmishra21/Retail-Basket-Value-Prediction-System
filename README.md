@@ -1,6 +1,6 @@
 # 🛒 Retail Basket Value Prediction System
 
-A production-ready machine learning web application that predicts retail basket values using **XGBoost**. Built with React, Django REST Framework, and PostgreSQL.
+A machine learning web application that predicts retail basket values using **XGBoost**. Built with React, Django REST Framework, and PostgreSQL.
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-4.2-green.svg)](https://www.djangoproject.com/)
@@ -11,11 +11,11 @@ A production-ready machine learning web application that predicts retail basket 
 
 ## 🎯 Overview
 
-**RBVPS** helps retail businesses predict customer basket values using machine learning. Upload transaction data, get instant predictions with 90%+ accuracy, and analyze model performance through interactive dashboards.
+**RBVPS** helps retail businesses estimate retail basket values from transaction data. The current model's held-out training split has R² 0.9102; this offline result is not a guarantee of performance on new stores or future data.
 
 ### Key Capabilities
 - Real-time basket value predictions with confidence scores
-- Feature importance analysis for explainability
+- Recorded, normalized input profiles for review
 - Performance metrics tracking (RMSE, MAE, R²)
 - Interactive data visualization
 - Historical prediction management
@@ -25,9 +25,9 @@ A production-ready machine learning web application that predicts retail basket 
 ## ✨ Features
 
 ### 🤖 Machine Learning
-- **XGBoost Regressor** with 90%+ R² score
-- Confidence intervals and outlier detection
-- Feature importance analysis
+- **XGBoost Regressor**; latest held-out training split R²: 0.9102
+- Model confidence heuristic and input outlier detection
+- Per-prediction input profile inspection
 
 ### 📊 Analytics Dashboard
 - Real-time RMSE, MAE, R² metrics
@@ -97,7 +97,9 @@ cd Retail-Basket-Value-Prediction-System
 
 # Configure environment
 cp backend/.env.example backend/.env
+cp .env.example .env
 # Set a unique SECRET_KEY in backend/.env
+# Set POSTGRES_PASSWORD in a root .env file before running docker compose
 
 # Start services
 docker compose up -d
@@ -142,6 +144,8 @@ Open `http://localhost:3000`. Vite forwards `/api` to Django on port 8000. The r
 
 Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Django HTTPS origin (for example, `https://api.example.com`) and redeploy the frontend. Run the Django migrations before serving requests.
 
+On the Django host, set a unique `SECRET_KEY`, `DEBUG=False`, explicit `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS`. Set `SECURE_SSL_REDIRECT=True` only when the proxy forwards HTTPS correctly. The repository contains no live backend host URL; deploying Django and setting its private environment variables are still required before the public frontend can use this database.
+
 ### Supabase PostgreSQL
 
 The new `retail-basket-predictor` project in the `kalashmishra21` organization uses the private `retail` schema. The initial schema and 27 existing Django migration records were applied to the empty project. This app continues to use Django's account and token endpoints.
@@ -174,7 +178,7 @@ Required CSV columns:
 | InvoiceDate | DateTime | Transaction timestamp |
 | CustomerID | String | Customer identifier |
 
-**Supported formats:** CSV, XLSX  
+**Supported formats:** CSV
 **Max file size:** 50 MB
 
 ---
