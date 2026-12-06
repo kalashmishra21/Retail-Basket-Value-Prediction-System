@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -64,7 +65,7 @@ USE_POSTGRES = os.getenv('USE_POSTGRES', 'False') == 'True'
 DATABASE_URL = os.getenv('DATABASE_URL')
 
 if DATABASE_URL:
-    # Parse DATABASE_URL for Render/Heroku deployment
+    # The PostgreSQL connection string is supplied by the backend environment.
     import dj_database_url
     DATABASES = {
         'default': dj_database_url.config(
@@ -73,6 +74,11 @@ if DATABASE_URL:
             conn_health_checks=True,
         )
     }
+    db_schema = os.getenv('DB_SCHEMA', '').strip()
+    if db_schema:
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', db_schema):
+            raise ValueError('DB_SCHEMA must be an unquoted PostgreSQL identifier')
+        DATABASES['default'].setdefault('OPTIONS', {})['options'] = f'-c search_path={db_schema},public'
 elif USE_POSTGRES:
     # PostgreSQL for production-ready deployment
     DATABASES = {
