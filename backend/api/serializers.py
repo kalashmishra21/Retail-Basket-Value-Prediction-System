@@ -158,8 +158,8 @@ class DatasetSerializer(serializers.ModelSerializer):
     """
     class Meta:
         model = Dataset
-        fields = '__all__'
-        read_only_fields = ['user', 'uploaded_at']
+        exclude = ['file_path']
+        read_only_fields = ['user', 'uploaded_at', 'file_size', 'rows_count', 'columns_count', 'status']
 
 class PredictionSerializer(serializers.ModelSerializer):
     """
@@ -169,13 +169,13 @@ class PredictionSerializer(serializers.ModelSerializer):
     predicted_value and confidence are optional - will be calculated by ML model if not provided.
     """
     dataset_rows_count = serializers.SerializerMethodField()
-    predicted_value = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True)
-    confidence = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, allow_null=True)
+    predicted_value = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    confidence = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True)
 
     class Meta:
         model = Prediction
         fields = '__all__'
-        read_only_fields = ['user', 'prediction_id', 'created_at', 'store_location']
+        read_only_fields = ['user', 'prediction_id', 'created_at', 'store_location', 'actual_value', 'status', 'is_outlier', 'outlier_score']
 
     def validate_dataset(self, value):
         request = self.context.get('request')

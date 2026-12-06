@@ -60,3 +60,24 @@ class PredictionIntegrityTests(TestCase):
         self.assertEqual(result['actual_value'], '68.00')
         self.assertGreater(float(result['predicted_value']), 0)
         self.assertEqual(result['store_location'], '')
+
+    def test_dataset_path_cannot_be_replaced_and_is_not_exposed(self):
+        result = self.upload().json()
+        self.assertNotIn('file_path', result)
+        response = self.client.patch(f"/api/datasets/{result['id']}/", {'file_path': '/etc/passwd'}, content_type='application/json')
+        self.assertEqual(response.status_code, 405)
+
+    def test_invalid_rows_after_preview_are_rejected_without_saved_file(self):
+        header, *rows = SAMPLE_CSV.decode().splitlines()
+        for invalid in ['NaN', 'inf', 'not-a-number']:
+            bad = (header + '\n' + '\n'.join(rows * 4) + '\n102,X,Item,1,12/03/2010,' + invalid + ',1,UK\n').encode()
+            self.assertEqual(self.upload(bad).status_code, 400)
+        self.assertEqual(list(Path(self.media.name).rglob('*.csv')), [])
+
+    def test_prediction_results_cannot_be_rewritten(self):
+        dataset = self.upload().json()['id']
+        result = self.client.post('/api/predictions/', {'dataset': dataset, 'actual_value': 9999, 'status': 'failed'}, content_type='application/json')
+        self.assertEqual(result.status_code, 201)
+        self.assertEqual(result.json()['actual_value'], '68.00')
+        response = self.client.patch(f"/api/predictions/{result.json()['id']}/", {'actual_value': 9999}, content_type='application/json')
+        self.assertEqual(response.status_code, 405)
