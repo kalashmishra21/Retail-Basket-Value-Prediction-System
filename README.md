@@ -144,6 +144,8 @@ Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Djang
 
 New predictions compare the model output with the mean of observed invoice totals from the uploaded CSV. Predictions created with earlier versions may have simulated actual values.
 
+Password reset emails require `BREVO_EMAIL`, `BREVO_API_KEY`, and `FRONTEND_URL` on Django. Set `FRONTEND_URL` to the browser-facing frontend origin. Reset links expire after one hour and invalidate existing API tokens when used. Keep Django's `SECRET_KEY` stable across restarts so issued links remain valid until they expire.
+
 ### Train ML Model
 ```bash
 cd backend

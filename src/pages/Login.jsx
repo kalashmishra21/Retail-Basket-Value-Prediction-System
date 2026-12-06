@@ -37,9 +37,7 @@ const Login = () => {
         const statusCode = error.response.status
         const errorData = error.response.data
         
-        if (statusCode === 404) {
-          setResetError('No account found with this email.')
-        } else if (statusCode === 400) {
+        if (statusCode === 400) {
           setResetError(errorData.error || 'Please enter a valid email address.')
         } else {
           setResetError(errorData.error || 'Failed to send reset email.')
@@ -367,7 +365,7 @@ const Login = () => {
 
                 <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">Check Your Email</h2>
                 <p className="text-gray-600 text-center mb-6">
-                  We've sent password reset instructions to <span className="font-semibold">{resetEmail}</span>
+                  If an account exists for <span className="font-semibold">{resetEmail}</span>, a password reset link is on its way.
                 </p>
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
