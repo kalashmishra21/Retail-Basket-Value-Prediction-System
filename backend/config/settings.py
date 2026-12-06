@@ -133,6 +133,18 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Dataset files use private Supabase Storage when both server-side values are set.
+# Local filesystem storage remains the default for development and tests.
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').strip().rstrip('/')
+SUPABASE_STORAGE_SERVICE_KEY = os.getenv('SUPABASE_STORAGE_SERVICE_KEY', '').strip()
+SUPABASE_STORAGE_BUCKET = os.getenv('SUPABASE_STORAGE_BUCKET', 'retail-datasets').strip()
+if not DEBUG and DATABASE_URL and os.getenv('DB_SCHEMA', '').strip() == 'retail' and not (
+    SUPABASE_URL and SUPABASE_STORAGE_SERVICE_KEY
+):
+    raise ImproperlyConfigured(
+        'Set SUPABASE_URL and SUPABASE_STORAGE_SERVICE_KEY for durable dataset storage.'
+    )
+
 # File Upload Settings
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB

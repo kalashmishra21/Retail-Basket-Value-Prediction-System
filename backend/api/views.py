@@ -33,6 +33,7 @@ import os
 import requests
 import logging
 from django.conf import settings
+from .dataset_storage import delete_dataset_file, dataset_local_path, store_dataset
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -226,6 +227,11 @@ class DatasetViewSet(viewsets.ModelViewSet):
         """
         return Dataset.objects.filter(user=self.request.user)
 
+    def perform_destroy(self, instance):
+        # Only files referenced by this user's dataset row are eligible for deletion.
+        delete_dataset_file(instance.file_path)
+        instance.delete()
+
     def create(self, request, *args, **kwargs):
         """
         Handle file upload and save dataset metadata.
@@ -328,15 +334,36 @@ class DatasetViewSet(viewsets.ModelViewSet):
         with open(file_path, newline='', encoding='latin1') as csv_file:
             row_count = max(0, sum(1 for row in csv.reader(csv_file)) - 1)
 
-        dataset = Dataset.objects.create(
-            user=request.user,
-            filename=request.data.get('filename', uploaded_file.name),
-            file_path=file_path,
-            file_size=uploaded_file.size,
-            rows_count=row_count,
-            columns_count=len(df.columns),
-            status='uploaded'
-        )
+        stored_path = file_path
+        try:
+            if settings.SUPABASE_URL and settings.SUPABASE_STORAGE_SERVICE_KEY:
+                object_path = f"{request.user.pk}/{unique_filename}"
+                with open(file_path, 'rb') as source:
+                    stored_path = store_dataset(source, object_path, file_path)
+                os.remove(file_path)
+
+            dataset = Dataset.objects.create(
+                user=request.user,
+                filename=request.data.get('filename', uploaded_file.name),
+                file_path=stored_path,
+                file_size=uploaded_file.size,
+                rows_count=row_count,
+                columns_count=len(df.columns),
+                status='uploaded'
+            )
+        except Exception as e:
+            if stored_path.startswith('supabase://'):
+                try:
+                    delete_dataset_file(stored_path)
+                except Exception:
+                    logger.exception('Failed to clean up remote dataset after upload error')
+            if os.path.exists(file_path):
+                os.remove(file_path)
+            logger.exception('Failed to persist uploaded dataset')
+            return Response(
+                {'error': 'Failed to store dataset. Check the backend storage configuration and retry.'},
+                status=status.HTTP_502_BAD_GATEWAY if stored_path.startswith('supabase://') else status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
         
         serializer = self.get_serializer(dataset)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -382,7 +409,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
         If prediction fails, saves record with status='failed' for accurate success rate tracking.
         """
         from ml.model_loader import ml_model
-        from ml.feature_extractor import extract_features_from_dataset
+        from ml.feature_extractor import extract_features_from_csv
         import pandas as pd
         
         dataset = serializer.validated_data.get('dataset')
@@ -405,24 +432,23 @@ class PredictionViewSet(viewsets.ModelViewSet):
         try:
             # Extract features from CSV
             logger.info(f"Extracting features from dataset: {dataset.file_path}")
-            features = extract_features_from_dataset(dataset)
-            logger.info(f"Features extracted: {features}")
-            
+            with dataset_local_path(dataset.file_path) as local_dataset_path:
+                features = extract_features_from_csv(local_dataset_path)
+                logger.info(f"Features extracted: {features}")
+                df = pd.read_csv(local_dataset_path, encoding='latin1', on_bad_lines='skip')
+                df = df.dropna(subset=['InvoiceNo'])
+                df = df[(df['Quantity'] > 0) & (df['UnitPrice'] > 0)].copy()
+                df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'], errors='coerce')
+                df = df.dropna(subset=['InvoiceDate'])
+                latest_invoice = df.groupby('InvoiceNo')['InvoiceDate'].max().idxmax()
+                df = df[df['InvoiceNo'] == latest_invoice]
+                df['basket_value'] = df['Quantity'] * df['UnitPrice']
+                actual_basket_value = df['basket_value'].sum()
+
             # Make prediction using ML model
             logger.info("Making prediction with XGBoost model...")
             prediction_result = ml_model.predict(features)
             logger.info(f"Prediction result: {prediction_result}")
-            
-            # Compare with the same latest invoice used by feature extraction.
-            df = pd.read_csv(dataset.file_path, encoding='latin1', on_bad_lines='skip')
-            df = df.dropna(subset=['InvoiceNo'])
-            df = df[(df['Quantity'] > 0) & (df['UnitPrice'] > 0)].copy()
-            df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'], errors='coerce')
-            df = df.dropna(subset=['InvoiceDate'])
-            latest_invoice = df.groupby('InvoiceNo')['InvoiceDate'].max().idxmax()
-            df = df[df['InvoiceNo'] == latest_invoice]
-            df['basket_value'] = df['Quantity'] * df['UnitPrice']
-            actual_basket_value = df['basket_value'].sum()
 
             # Update prediction with ML model results
             prediction.predicted_value = prediction_result['predicted_value']
