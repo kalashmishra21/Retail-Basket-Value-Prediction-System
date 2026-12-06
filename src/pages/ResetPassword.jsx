@@ -1,3 +1,4 @@
+import BasketScene from '../components/BasketScene'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { authAPI } from '../services/api'
@@ -50,6 +51,7 @@ const ResetPassword = () => {
             <h1 id="reset-intro-title">Get back to your insights.</h1>
             <p>Choose a new password to access your predictions and transaction history.</p>
           </div>
+          <BasketScene />
         </section>
 
         <section className="retail-login-card" aria-labelledby="reset-form-title">

@@ -1,3 +1,4 @@
+import BasketScene from '../components/BasketScene'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
@@ -120,6 +121,7 @@ const Login = () => {
             <h1 id="retail-login-title">Forecast your retail basket value.</h1>
             <p>Upload transaction data, review predictions, and see which features drive each estimate.</p>
           </div>
+          <BasketScene />
         </section>
 
         <section className="retail-login-card" aria-labelledby="retail-sign-in-title">
