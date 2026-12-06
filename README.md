@@ -97,7 +97,7 @@ cd Retail-Basket-Value-Prediction-System
 
 # Configure environment
 cp backend/.env.example backend/.env
-# Edit backend/.env with your database credentials
+# Set a unique SECRET_KEY in backend/.env
 
 # Start services
 docker compose up -d
@@ -127,14 +127,22 @@ python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8000
 ```
 
 ### Frontend Setup
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+
+Open `http://localhost:3000`. Vite forwards `/api` to Django on port 8000. The repository includes the trained model for inference.
+
+### Deploy the frontend on Vercel
+
+Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Django HTTPS origin (for example, `https://api.example.com`) and redeploy the frontend. For backend hosts that supply `DATABASE_URL`, Django uses that connection in preference to the individual database settings. Run the Django migrations before serving requests.
+
+New predictions compare the model output with the mean of observed invoice totals from the uploaded CSV. Predictions created with earlier versions may have simulated actual values.
 
 ### Train ML Model
 ```bash
@@ -260,7 +268,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 **CORS Errors:**
 - Update `ALLOWED_HOSTS` in backend settings
-- Verify `VITE_API_URL` in frontend `.env`
+- For local development, check `/api/health/` on the Vite origin and confirm Django is running on port 8000. For Vercel, check the HTTPS origin in `VITE_API_URL` and redeploy after editing it.
 
 **Email Not Sending:**
 - Check `BREVO_API_KEY` in `backend/.env`

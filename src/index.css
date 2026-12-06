@@ -10,3 +10,82 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+.retail-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: #edf2ee;
+  color: #172521;
+}
+
+.retail-login-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: min(65rem, 100%);
+  border: 1px solid #d5e0da;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 20px 48px rgb(20 53 44 / 9%);
+}
+
+.retail-login-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(2rem, 8vw, 6rem);
+  padding: clamp(1.5rem, 5vw, 3.75rem);
+  color: #fff;
+  background: #113b34;
+}
+
+.retail-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.retail-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .6rem;
+  background: #b9e5cf;
+  color: #113b34;
+}
+
+.retail-brand-mark svg { width: 1.4rem; }
+
+.retail-login-intro h1 {
+  max-width: 12ch;
+  font-size: clamp(2rem, 4.4vw, 3.9rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+
+.retail-login-intro p {
+  max-width: 34ch;
+  margin-top: 1rem;
+  color: #cae5da;
+  line-height: 1.65;
+}
+
+.retail-login-card { padding: clamp(1.5rem, 5vw, 3.75rem); }
+.retail-login-card h2 { font-size: 1.75rem; font-weight: 650; letter-spacing: -.025em; }
+.retail-login-hint { margin: .4rem 0 1.75rem; color: #52635d; font-size: .875rem; }
+
+@media (max-width: 700px) {
+  .retail-login-layout { grid-template-columns: 1fr; max-width: 31rem; }
+  .retail-login-intro { gap: 1.25rem; }
+  .retail-login-intro h1 { max-width: 18ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retail-login .transition { transition: none; }
+}

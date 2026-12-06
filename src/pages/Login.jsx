@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
 
@@ -11,36 +11,13 @@ const Login = () => {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState(sessionStorage.getItem('loginError') || '')
-  const [errorLocked, setErrorLocked] = useState(sessionStorage.getItem('loginErrorLocked') === 'true')
+  const [error, setError] = useState('')
   const [showForgotPassword, setShowForgotPassword] = useState(false)
   const [resetEmail, setResetEmail] = useState('')
   const [resetSuccess, setResetSuccess] = useState(false)
   const [resetLoading, setResetLoading] = useState(false)
   const [resetError, setResetError] = useState('')
   const navigate = useNavigate()
-  const errorRef = useRef(null)
-  const mountedRef = useRef(true)
-  
-  useEffect(() => {
-    mountedRef.current = true
-    
-    // Auto-hide error after 3 seconds
-    if (errorLocked) {
-      const timer = setTimeout(() => {
-        setErrorLocked(false)
-        setError('')
-        sessionStorage.removeItem('loginError')
-        sessionStorage.removeItem('loginErrorLocked')
-      }, 3000)
-      return () => clearTimeout(timer)
-    }
-    
-    return () => {
-      mountedRef.current = false
-    }
-  }, [errorLocked])
-
   /**
    * Handle forgot password submission
    * Sends password reset email to user via backend API
@@ -52,7 +29,7 @@ const Login = () => {
     setResetLoading(true)
     
     try {
-      const response = await authAPI.forgotPassword({ email: resetEmail })
+      await authAPI.forgotPassword({ email: resetEmail })
       setResetError('')
       setResetSuccess(true)
     } catch (error) {
@@ -85,24 +62,12 @@ const Login = () => {
     e.preventDefault()
     e.stopPropagation()
     
-    if (errorLocked) return
-
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters')
-      sessionStorage.setItem('loginError', 'Password must be at least 8 characters')
-      sessionStorage.setItem('loginErrorLocked', 'true')
-      setErrorLocked(true)
-      return
-    }
-
     setIsLoading(true)
     
     try {
       const response = await authAPI.login({ email, password })
       
       setError('')
-      sessionStorage.removeItem('loginError')
-      sessionStorage.removeItem('loginErrorLocked')
       
       localStorage.setItem('authToken', response.data.token)
       const userData = {
@@ -134,40 +99,36 @@ const Login = () => {
         errorMessage = 'An unexpected error occurred.'
       }
       
-      errorRef.current = errorMessage
-      sessionStorage.setItem('loginError', errorMessage)
-      sessionStorage.setItem('loginErrorLocked', 'true')
-      
-      if (mountedRef.current) {
-        setError(errorMessage)
-        setErrorLocked(true)
-      }
-      
+      setError(errorMessage)
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo and Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-4">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
+    <div className="retail-login">
+      <div className="retail-login-layout">
+        <section className="retail-login-intro" aria-labelledby="retail-login-title">
+          <div className="retail-brand">
+            <span className="retail-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18l-2 9H5l-2-9Zm4 0 5-6 5 6m-8 4v2m6-2v2" />
+              </svg>
+            </span>
+            Retail Basket Predictor
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Retail Basket Predictor</h1>
-          <p className="text-gray-600">Sign in to access your ML dashboard</p>
-        </div>
+          <div>
+            <h1 id="retail-login-title">Forecast your retail basket value.</h1>
+            <p>Upload transaction data, review predictions, and see which features drive each estimate.</p>
+          </div>
+        </section>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <section className="retail-login-card" aria-labelledby="retail-sign-in-title">
+          <h2 id="retail-sign-in-title">Sign in</h2>
+          <p className="retail-login-hint">Access your predictions and transaction history.</p>
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Error Message - LOCKED FOR 2 SECONDS */}
             {error && (
-              <div className="bg-red-50 border-2 border-red-300 text-red-800 px-4 py-3 rounded-lg text-sm flex items-start justify-between animate-pulse">
+              <div role="alert" className="bg-red-50 border-2 border-red-300 text-red-800 px-4 py-3 rounded-lg text-sm flex items-start justify-between">
                 <div className="flex items-start space-x-2">
                   <svg className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -175,19 +136,10 @@ const Login = () => {
                   <span className="font-medium">{error}</span>
                 </div>
                 <button
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    if (!errorLocked) {
-                      setError('')
-                      sessionStorage.removeItem('loginError')
-                      sessionStorage.removeItem('loginErrorLocked')
-                    }
-                  }}
-                  disabled={errorLocked}
-                  className={`ml-2 ${errorLocked ? 'opacity-30 cursor-not-allowed' : 'text-red-600 hover:text-red-800'}`}
+                  onClick={() => setError('')}
+                  className="ml-2 text-red-600 hover:text-red-800"
                   type="button"
-                  title={errorLocked ? 'Please wait 2 seconds' : 'Close'}
+                  aria-label="Dismiss sign-in error"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -213,7 +165,7 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition disabled:opacity-50"
+                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-700 focus:border-transparent transition disabled:opacity-50"
                   placeholder="you@example.com"
                   required
                   autoComplete="email"
@@ -238,7 +190,7 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isLoading}
-                  className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition disabled:opacity-50"
+                  className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-700 focus:border-transparent transition disabled:opacity-50"
                   placeholder="••••••••"
                   required
                   autoComplete="current-password"
@@ -247,7 +199,7 @@ const Login = () => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  tabIndex={-1}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (
                     <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,7 +220,7 @@ const Login = () => {
               <button 
                 type="button" 
                 onClick={() => setShowForgotPassword(true)}
-                className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                className="text-sm font-medium text-teal-800 hover:text-teal-950"
               >
                 Forgot password?
               </button>
@@ -277,8 +229,8 @@ const Login = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isLoading || errorLocked}
-              className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              disabled={isLoading}
+              className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-800 hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               {isLoading ? (
                 <>
@@ -300,17 +252,12 @@ const Login = () => {
             <button 
               type="button" 
               onClick={() => navigate('/signup')}
-              className="font-medium text-blue-600 hover:text-blue-500"
+              className="font-medium text-teal-800 hover:text-teal-950"
             >
               Sign up for free
             </button>
           </p>
-        </div>
-
-        {/* Footer */}
-        <p className="mt-8 text-center text-xs text-gray-500">
-          © 2024 Retail Basket Predictor. Built by Kalash Mishra
-        </p>
+        </section>
       </div>
 
       {/* Forgot Password Modal */}
@@ -374,7 +321,7 @@ const Login = () => {
                       type="email"
                       value={resetEmail}
                       onChange={(e) => setResetEmail(e.target.value)}
-                      className="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      className="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-700 focus:border-transparent transition"
                       placeholder="you@example.com"
                       required
                     />
@@ -383,7 +330,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={resetLoading}
-                    className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-800 hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
                   >
                     {resetLoading ? (
                       <>
@@ -404,7 +351,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowForgotPassword(false)}
-                    className="font-medium text-blue-600 hover:text-blue-500"
+                    className="font-medium text-teal-800 hover:text-teal-950"
                   >
                     Back to login
                   </button>

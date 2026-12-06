@@ -404,32 +404,13 @@ class PredictionViewSet(viewsets.ModelViewSet):
             prediction_result = ml_model.predict(features)
             logger.info(f"Prediction result: {prediction_result}")
             
-            # Calculate actual value from CSV (ground truth)
-            # In real-world, actual value comes later (after customer purchase)
-            # For demo/testing: simulate realistic actual value near prediction
-            logger.info(f"Reading CSV to calculate actual value: {dataset.file_path}")
+            # Compare the forecast with the mean observed basket total in this CSV.
             df = pd.read_csv(dataset.file_path, encoding='latin1', on_bad_lines='skip')
             df = df.dropna(subset=['InvoiceNo'])
-            df = df[df['Quantity'] > 0]
-            df = df[df['UnitPrice'] > 0]
+            df = df[(df['Quantity'] > 0) & (df['UnitPrice'] > 0)].copy()
             df['basket_value'] = df['Quantity'] * df['UnitPrice']
-            
-            # Calculate basket value per invoice
-            invoice_totals = df.groupby('InvoiceNo')['basket_value'].sum()
-            logger.info(f"Dataset basket value range: £{invoice_totals.min():.2f} - £{invoice_totals.max():.2f}")
-            logger.info(f"Dataset median: £{invoice_totals.median():.2f}")
-            
-            # Simulate realistic actual value (for demo purposes)
-            # In production, this would come from actual sales data
-            # Add realistic noise: ±15% variation around predicted value
-            import random
-            random.seed(hash(prediction.prediction_id))  # Deterministic
-            noise_factor = random.uniform(0.85, 1.15)  # ±15% variation
-            actual_basket_value = prediction_result['predicted_value'] * noise_factor
-            
-            logger.info(f"Predicted value: £{prediction_result['predicted_value']:.2f}")
-            logger.info(f"Simulated actual value: £{actual_basket_value:.2f} (noise: {noise_factor:.2f}x)")
-            
+            actual_basket_value = df.groupby('InvoiceNo')['basket_value'].sum().mean()
+
             # Update prediction with ML model results
             prediction.predicted_value = max(0.0, prediction_result['predicted_value'])  # Ensure non-negative
             prediction.actual_value = round(actual_basket_value, 2)
