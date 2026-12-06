@@ -17,6 +17,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import User, Dataset, Prediction, ModelMetrics, NotificationSettings
+from django.db import transaction
+import hashlib
 import re
 
 User = get_user_model()
@@ -56,11 +58,19 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     """
     password = serializers.CharField(write_only=True, min_length=8)
     confirm_password = serializers.CharField(write_only=True)
+    username = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.EmailField(required=True)
 
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'confirm_password', 
                   'first_name', 'last_name']
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return email
 
     def validate_password(self, value):
         """
@@ -115,8 +125,12 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         Automatically creates notification settings for new user
         """
         validated_data.pop('confirm_password')
-        user = User.objects.create_user(**validated_data)
-        NotificationSettings.objects.create(user=user)
+        if not validated_data.get('username'):
+            email_digest = hashlib.sha256(validated_data['email'].encode()).hexdigest()
+            validated_data['username'] = f'user_{email_digest}'
+        with transaction.atomic():
+            user = User.objects.create_user(**validated_data)
+            NotificationSettings.objects.create(user=user)
         return user
 
 class UserLoginSerializer(serializers.Serializer):
