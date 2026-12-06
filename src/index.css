@@ -89,3 +89,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .retail-login .transition { transition: none; }
 }
+
+.retail-form-label { display: block; margin-bottom: .5rem; font-size: .875rem; font-weight: 600; color: #283a34; }
+.retail-form-input { display: block; width: 100%; min-height: 3rem; padding: .75rem 1rem; border: 1px solid #c6d1ca; border-radius: .6rem; color: #172521; background: #fff; }
+.retail-form-input:focus-visible, .retail-login button:focus-visible { outline: 3px solid #36a688; outline-offset: 2px; }
+.retail-primary-button { display: block; width: 100%; min-height: 3rem; padding: .75rem 1rem; border-radius: .6rem; background: #115247; color: #fff; font-weight: 600; text-align: center; }
+.retail-primary-button:hover { background: #0b3c34; }
+.retail-primary-button:disabled { opacity: .55; cursor: wait; }
+.retail-password-toggle { position: absolute; top: 0; right: .25rem; bottom: 0; padding: 0 .8rem; color: #115247; font-weight: 600; }
+.retail-form-error { margin-bottom: 1rem; padding: .75rem; border: 1px solid #f2c3bf; border-radius: .6rem; background: #fff3f2; color: #a42727; font-size: .875rem; }
