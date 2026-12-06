@@ -1,3 +1,4 @@
+import BasketScene from '../components/BasketScene'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
@@ -101,6 +102,7 @@ const Signup = () => {
             <h1 id="signup-intro-title">Turn transaction data into clearer decisions.</h1>
             <p>Create an account to upload retail data, forecast basket values and review each result.</p>
           </div>
+          <BasketScene />
         </section>
 
         <section className="retail-login-card" aria-labelledby="signup-title">

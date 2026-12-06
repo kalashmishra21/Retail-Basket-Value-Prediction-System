@@ -412,24 +412,24 @@ const UploadData = () => {
                   <h3 className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-4`}>PROCESS DETAILS</h3>
                   <div className="space-y-3">
                     <div className={`flex items-center justify-between py-2 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-100'}`}>
-                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Job ID</span>
-                      <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>RB-982-PX-24</span>
+                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Request</span>
+                      <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Current upload</span>
                     </div>
                     <div className={`flex items-center justify-between py-2 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-100'}`}>
                       <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Algorithm</span>
                       <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>XGBoost Regressor</span>
                     </div>
                     <div className={`flex items-center justify-between py-2 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-100'}`}>
-                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Est. Time Remaining</span>
+                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Processing time</span>
                       <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
                         {actualElapsed !== null
                           ? `Completed in ${actualElapsed}s`
-                          : `~${Math.max(0, 7 - Math.floor(processingProgress / 14))}s`}
+                          : 'Waiting for the server'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between py-2">
-                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Computing Nodes</span>
-                      <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>CPU Cluster (8-Core)</span>
+                      <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Processing service</span>
+                      <span className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Django / XGBoost</span>
                     </div>
                   </div>
 
@@ -446,26 +446,10 @@ const UploadData = () => {
                   </div>
                 </div>
 
-                <div className="bg-gray-900 rounded-xl p-6 text-green-400 font-mono text-xs overflow-y-auto" style={{ maxHeight: '400px' }}>
-                  <div className="space-y-1">
-                    <p><span className="text-gray-500">14:20:01</span> <span className="text-blue-400">[INFO]</span> Initializing data pipeline version 2.4.0...</p>
-                    <p><span className="text-gray-500">14:20:03</span> <span className="text-blue-400">[INFO]</span> Loading CSV dataset: retail_export_q3.csv (25.2 MB)</p>
-                    <p><span className="text-gray-500">14:20:05</span> <span className="text-green-400">[SUCCESS]</span> Dataset loaded successfully. 124,500 rows detected.</p>
-                    <p><span className="text-gray-500">14:20:08</span> <span className="text-blue-400">[INFO]</span> [Step 1/4] Starting Data Cleaning...</p>
-                    <p><span className="text-gray-500">14:20:12</span> <span className="text-blue-400">[INFO]</span> Imputing missing prices using category medians.</p>
-                    <p><span className="text-gray-500">14:20:19</span> <span className="text-blue-400">[INFO]</span> Removing 122 outlier transactions (Z-score &gt; 3.5).</p>
-                    <p><span className="text-gray-500">14:20:20</span> <span className="text-green-400">[SUCCESS]</span> Cleaning complete: 124,378 rows remaining.</p>
-                    <p><span className="text-gray-500">14:20:22</span> <span className="text-blue-400">[INFO]</span> [Step 2/4] Starting Feature Engineering...</p>
-                    <p><span className="text-gray-500">14:20:25</span> <span className="text-blue-400">[INFO]</span> Extracting time-of-day and seasonal features.</p>
-                    <p><span className="text-gray-500">14:20:30</span> <span className="text-blue-400">[INFO]</span> Encoding 15 categorical dimensions using Target Encoding.</p>
-                    <p><span className="text-gray-500">14:20:35</span> <span className="text-green-400">[SUCCESS]</span> Feature vector created. Dimension: (124353, 48).</p>
-                    {processingProgress >= 75 && (
-                      <>
-                        <p><span className="text-gray-500">14:20:38</span> <span className="text-blue-400">[INFO]</span> [Step 3/4] Starting Model Validation...</p>
-                        <p><span className="text-gray-500">14:20:42</span> <span className="text-blue-400">[INFO]</span> Executing cross-validation with XGBoost Regressor v2...</p>
-                      </>
-                    )}
-                  </div>
+                <div className="rounded-xl border p-6" role="status" aria-live="polite">
+                  <h3 className="font-semibold mb-2">Prediction request</h3>
+                  <p className="text-sm leading-relaxed">Your dataset is being sent to the prediction service. Results will appear when the server finishes processing.</p>
+                  <p className="text-sm mt-3 break-all">File: {uploadedFile?.name || 'Selected CSV'}</p>
                 </div>
               </div>
             </div>
@@ -523,7 +507,7 @@ const UploadData = () => {
                     </svg>
                     <div>
                       <p className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{uploadedFile.name}</p>
-                      <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{uploadedFile.size} • Successfully uploaded</p>
+                      <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{uploadedFile.size} • Ready to upload</p>
                     </div>
                   </div>
                   <button onClick={handleClearDataset} className={`${isDarkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'}`}>
