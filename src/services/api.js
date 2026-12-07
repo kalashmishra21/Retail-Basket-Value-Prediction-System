@@ -73,6 +73,7 @@ api.interceptors.response.use(
  */
 // Authentication APIs
 export const authAPI = {
+  warmup: () => api.get('/health/'),
   register: (data) => api.post('/auth/register/', data),
   login: (data) => api.post('/auth/login/', data),
   logout: () => api.post('/auth/logout/'),

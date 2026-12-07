@@ -1,5 +1,5 @@
 import BasketScene from '../components/BasketScene'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
 
@@ -8,6 +8,7 @@ import { authAPI } from '../services/api'
  * Handles user login via backend API and manages session state
  */
 const Login = () => {
+  useEffect(() => { authAPI.warmup().catch(() => {}) }, [])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
