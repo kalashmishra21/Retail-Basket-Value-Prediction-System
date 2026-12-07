@@ -20,12 +20,12 @@ const publicAuthRoutes = new Set(['/auth/register/', '/auth/login/', '/auth/forg
 
 /**
  * Create Axios instance with default configuration
- * withCredentials: true enables session cookie handling
+ * Django authenticates API calls with a token; cross-origin cookies are unnecessary.
  * Content-Type: application/json for all requests
  */
 const api = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
+  withCredentials: false,
   headers: {
     'Content-Type': 'application/json',
   },
