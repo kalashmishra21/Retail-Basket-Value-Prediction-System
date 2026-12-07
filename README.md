@@ -2,6 +2,14 @@
 
 A machine learning web application that predicts retail basket values using **XGBoost**. Built with React, Django REST Framework, and PostgreSQL.
 
+**Live app:** https://retail-basket-value-prediction-syst.vercel.app
+
+**API health:** https://retail-basket-api.onrender.com/api/health/
+
+![Retail Basket Predictor sign-in page](assets/login-preview.jpg)
+
+The frontend runs on Vercel, the Django API on Render, and private dataset storage and PostgreSQL on Supabase. Sign up, upload a CSV, then review the model estimate alongside the observed value of the latest invoice. The estimate is not guaranteed to match that observed value.
+
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-4.2-green.svg)](https://www.djangoproject.com/)
 [![React](https://img.shields.io/badge/React-18.2-61DAFB.svg)](https://reactjs.org/)
@@ -142,9 +150,13 @@ Open `http://localhost:3000`. Vite forwards `/api` to Django on port 8000. The r
 
 ### Deploy the frontend on Vercel
 
-Deploy Django separately behind HTTPS. Set `VITE_API_URL` in Vercel to the Django HTTPS origin (for example, `https://api.example.com`) and redeploy the frontend. Run the Django migrations before serving requests.
+The deployed Django origin is `https://retail-basket-api.onrender.com`. Set `VITE_API_URL=https://retail-basket-api.onrender.com` for Vercel Production and redeploy after changing this build-time variable. Do not append `/api`; the frontend adds it. Run migrations before serving requests.
 
-On the Django host, set a unique `SECRET_KEY`, `DEBUG=False`, explicit `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS`. Set `SECURE_SSL_REDIRECT=True` only when the proxy forwards HTTPS correctly. The repository contains no live backend host URL; deploying Django and setting its private environment variables are still required before the public frontend can use this database.
+The Render web service uses `backend` as its root directory, `pip install -r requirements.txt && python manage.py collectstatic --noinput` as its build command, and `python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` as its start command. Pin `PYTHON_VERSION=3.11.11` because the locked ML dependencies do not support Render's newer default Python version. Set health check path to `/api/health/`.
+
+Render's Free web services sleep after 15 minutes without inbound traffic. The first request after sleep can take about a minute; a consistently sub-five-second response requires an always-on backend plan. The app no longer adds a database write to every API request or an artificial delay before prediction results.
+
+On the Django host, set a unique `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS=retail-basket-api.onrender.com`, and `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_URL` to `https://retail-basket-value-prediction-syst.vercel.app`. Keep the database and Storage secrets in Render only.
 
 ### Supabase PostgreSQL
 
