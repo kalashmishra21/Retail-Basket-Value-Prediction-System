@@ -1,9 +1,10 @@
 import BasketScene from '../components/BasketScene'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
 
 const Signup = () => {
+  useEffect(() => { authAPI.warmup().catch(() => {}) }, [])
   const navigate = useNavigate()
   const [form, setForm] = useState({
     name: '',
