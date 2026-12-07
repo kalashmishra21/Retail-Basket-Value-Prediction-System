@@ -17,7 +17,7 @@ const UploadData = () => {
   const [isProcessing, setIsProcessing] = useState(false)
   const [showProcessing, setShowProcessing] = useState(false)
   const [processingProgress, setProcessingProgress] = useState(0)
-  const [processingStep, setProcessingStep] = useState('Data Cleaning')
+  const [processingStep, setProcessingStep] = useState('Uploading dataset')
   const [actualElapsed, setActualElapsed] = useState(null)
   const [dataStats, setDataStats] = useState({ totalRows: 0, featureCount: 0 })
   const [quality, setQuality] = useState({ nullRatio: null, duplicates: null, uploadedAt: null })
@@ -135,17 +135,10 @@ const UploadData = () => {
       hour: '2-digit', minute: '2-digit'
     })
 
-    let progress = 0
-    const interval = setInterval(() => {
-      progress += 20
-      setUploadProgress(progress)
-      if (progress >= 100) {
-        clearInterval(interval)
-        setIsProcessing(false)
-        setDataStats({ totalRows: stats.totalRows, featureCount: stats.featureCount })
-        setQuality({ nullRatio: stats.nullRatio, duplicates: stats.duplicates, uploadedAt })
-      }
-    }, 100)
+    setUploadProgress(100)
+    setIsProcessing(false)
+    setDataStats({ totalRows: stats.totalRows, featureCount: stats.featureCount })
+    setQuality({ nullRatio: stats.nullRatio, duplicates: stats.duplicates, uploadedAt })
   }
 
   const handleFileUpload = (e) => {
@@ -191,7 +184,8 @@ const UploadData = () => {
    */
   const handleRunPrediction = async () => {
     setShowProcessing(true)
-    setProcessingProgress(0)
+    setProcessingStep('Uploading dataset')
+    setProcessingProgress(10)
     setActualElapsed(null)
     const startTime = performance.now()
 
@@ -212,56 +206,12 @@ const UploadData = () => {
       // Upload dataset with actual file
       const datasetResponse = await datasetAPI.create(formData)
 
-      // Faster steps — total ~7s instead of ~44s
-      const steps = [
-        { name: 'Data Cleaning',       duration: 1500 },
-        { name: 'Feature Engineering', duration: 1500 },
-        { name: 'Validation',          duration: 1000 },
-        { name: 'Inference',           duration: 1000 }
-      ]
-
-      let currentStep  = 0
-      let totalProgress = 0
-
-      const processStep = () => {
-        if (currentStep < steps.length) {
-          setProcessingStep(steps[currentStep].name)
-          const stepProgress = 100 / steps.length
-          const interval = setInterval(() => {
-            totalProgress += stepProgress / 10
-            setProcessingProgress(Math.min(totalProgress, (currentStep + 1) * stepProgress))
-          }, steps[currentStep].duration / 10)
-
-          setTimeout(async () => {
-            clearInterval(interval)
-            currentStep++
-            if (currentStep < steps.length) {
-              processStep()
-            } else {
-              setProcessingProgress(100)
-              const elapsed = Math.round((performance.now() - startTime) / 1000)
-              setActualElapsed(elapsed)
-              try {
-                // Create prediction - backend ML model will process the CSV
-                // NO predicted_value or confidence sent from frontend
-                // Backend will use real XGBoost model to generate these
-                const predictionResponse = await predictionAPI.create({
-                  user: user.id,
-                  dataset: datasetResponse.data.id,
-                  status: 'completed'
-                })
-                setTimeout(() => navigate('/prediction-result', { state: { predictionId: predictionResponse.data.id } }), 800)
-              } catch (error) {
-                console.error('Prediction creation error:', error)
-                alert('Prediction completed but failed to save. Please try again.')
-                setShowProcessing(false)
-              }
-            }
-          }, steps[currentStep].duration)
-        }
-      }
-
-      processStep()
+      setProcessingStep('Running model')
+      setProcessingProgress(60)
+      const predictionResponse = await predictionAPI.create({ dataset: datasetResponse.data.id })
+      setProcessingProgress(100)
+      setActualElapsed(Math.round((performance.now() - startTime) / 1000))
+      navigate('/prediction-result', { state: { predictionId: predictionResponse.data.id } })
     } catch (error) {
       console.error('Prediction processing error:', error)
       
@@ -327,7 +277,7 @@ const UploadData = () => {
                   <svg className="w-4 h-4 animate-spin text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
-                  <span>Phase 3/4: {processingStep}...</span>
+                  <span>{processingStep}...</span>
                 </div>
               </div>
 
