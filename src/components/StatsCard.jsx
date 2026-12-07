@@ -14,8 +14,19 @@ import { useTheme } from '../context/ThemeContext'
 const StatsCard = ({ title, value, subtitle, isLoading = false, icon = null }) => {
   const { isDarkMode } = useTheme()
 
+  const resetDepth = (event) => {
+    event.currentTarget.style.removeProperty('--card-x')
+    event.currentTarget.style.removeProperty('--card-y')
+  }
+  const moveDepth = (event) => {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--card-y', `${(event.clientX - bounds.left) / bounds.width * 4 - 2}deg`)
+    event.currentTarget.style.setProperty('--card-x', `${2 - (event.clientY - bounds.top) / bounds.height * 4}deg`)
+  }
+
   return (
-    <div className={`retail-stat-card ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
+    <div onPointerMove={moveDepth} onPointerLeave={resetDepth} onPointerCancel={resetDepth} className={`retail-stat-card ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-xl p-6 border`}>
       <div className="flex items-center space-x-2 mb-1">
         <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{title}</p>
         {icon}
